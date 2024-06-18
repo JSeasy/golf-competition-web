@@ -1,0 +1,72 @@
+import { Navigate } from "react-router-dom";
+import lazyLoad from '@/routers/utils/lazyLoad'
+import { useRoutes } from 'react-router-dom';
+import * as React from "react";
+import { RouteObject } from "./interface";
+import NoPermission from '@/views/errorPage/403'
+import NoFound from '@/views/errorPage/404'
+import { LayoutIndex } from "./constant";
+
+// 导入modules文件夹下的所有路由文件
+const metaRouters=import.meta.glob('./modules/*.tsx',{eager:true})
+
+// 处理路由
+export const routerArray:RouteObject[]=[]
+Object.keys(metaRouters).forEach((item:string)=>{
+Object.keys(metaRouters[item] as any).forEach(key=>{
+  routerArray.push(...(metaRouters[item] as any)[key])
+})
+})
+
+
+export const rootRouter=[
+  {
+    path:'/',
+    element:<Navigate to="/login"/>
+  },
+  {
+    path:'/login',
+    element:lazyLoad(React.lazy(()=>import('@/views/Login'))),
+    meta:{
+      requireAuth:false,
+      toitle:"登录",
+      key:'login'
+    }
+  },
+  {
+    element:<LayoutIndex />,
+    meta:{
+      title:"Loading"
+    },
+    children:[
+      {
+        path:'/loading',
+        element:lazyLoad(React.lazy(()=>import('@/views/Loading'))),
+        meta:{
+          title:"Loading",
+          key:'loading'
+        }
+      }
+    ]
+  },
+  ...routerArray,
+  {
+    path:"*",
+    element:<Navigate to="/404"/>
+  },
+  {
+    path:"/404",
+    element:<NoFound/>
+  },
+  {
+    path:"/403",
+    element:<NoPermission/>
+  },
+ 
+]
+
+const Router=()=>{
+  const routes=useRoutes(rootRouter)
+  return routes
+}
+export default Router

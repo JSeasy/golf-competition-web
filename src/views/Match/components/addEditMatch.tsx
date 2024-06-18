@@ -1,0 +1,62 @@
+import { Form, Input, Modal } from "antd"
+
+type TProps = {
+  isMatchVisible: boolean
+  title: string
+  handleUpdateVisible: (value: boolean, type: string) => void
+}
+
+const AddEditMatch=({ isMatchVisible, title,  handleUpdateVisible }: TProps)=>{
+  const [proMatchForm] = Form.useForm()
+
+    // 创建/编辑 确定
+    const handleMatchOk=(value:any)=>{
+      handleUpdateVisible(false,"add")
+    }
+  
+    // 取消
+    const handleCancel=()=>{
+      handleUpdateVisible(false,'')
+    }
+
+  return (
+    <>
+        {/* 创建赛事 */}
+        <Modal
+        title={title}
+        visible={isMatchVisible}
+        destroyOnClose
+        onOk={() => {
+          proMatchForm
+            .validateFields()
+            .then(values => {
+              proMatchForm.resetFields()
+              handleMatchOk(values)
+            })
+            .catch(info => {
+              console.log('Validate Failed:', info)
+            })
+        }}
+        onCancel={handleCancel}>
+        <Form
+          form={proMatchForm}
+          name="formProgram"
+          labelCol={{ span: 4 }}
+          wrapperCol={{ span: 20 }}
+          autoComplete="off">
+          <Form.Item label="节目名称" name="episodeName" rules={[{ required: true, message: '请输入节目名称' }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item label="封面" name="cover">
+            <Input />
+          </Form.Item>
+          <Form.Item label="推流地址" name="streamUrl">
+            <Input />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </>
+  )
+}
+
+export default AddEditMatch
