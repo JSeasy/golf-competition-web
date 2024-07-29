@@ -1,17 +1,65 @@
-import { Form, Input, Modal } from "antd"
+import { DatePicker, Form, Input, message, Modal, Select } from "antd"
+import second from 'first'
+import { GetCourtIdListApi, PostAddCourtListApi, PostUpdateCourtApi } from "../common/services"
+import { useEffect, useState } from 'react';
+import  dayjs from "dayjs";
+import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
+import { getMatchList } from "@/store/match";
+
 
 type TProps = {
   isCourtVisible: boolean
+  id:string
   title: string
   handleUpdateVisible: (value: boolean, type: string) => void
 }
 
-const AddEditCourt=({ isCourtVisible, title,  handleUpdateVisible }: TProps)=>{
+const AddEditCourt=({ isCourtVisible,id, title,  handleUpdateVisible }: TProps)=>{
   const [proCourtForm] = Form.useForm()
+  const dispatch = useAppDispatch();
+  const [isDisabled,setIsDisabled]=useState(false)
+  const userStore = useAppSelector((state) => state.match);
+  useEffect(() => {
+    dispatch(getMatchList())
+  }, [dispatch])
+  useEffect(()=>{
+    proCourtForm.resetFields()
+    setIsDisabled(false)
+    if(id){
+      initFormData()
+      setIsDisabled(true)
+    }
+  },[isCourtVisible])
+  // 回显from表单数据
+  const initFormData = async () => {
+    try {
+      const { status, data, msg } = await GetCourtIdListApi({id})
+      if (status !== 200) {
+        return message.error(msg)
+      }
+      proCourtForm.setFieldsValue({
+        ...data,
+      })
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
     // 创建/编辑 确定
-    const handleCourtOk=(value:any)=>{
-      handleUpdateVisible(false,"add")
+    const handleCourtOk=async(value:any)=>{
+      try {
+        const { status } =id ? await PostUpdateCourtApi({ ...value,id}) : await PostAddCourtListApi({ ...value})
+        if (status !== 200) {
+          message.error('操作失败')
+          return
+        }
+        id? message.success('编辑成功') : message.success('创建成功')
+        id? handleUpdateVisible(false, 'edit') : handleUpdateVisible(false, 'add')
+      } catch (error) {
+        console.log(error)
+      }
+      
+      // handleUpdateVisible(false,"add")
     }
   
     // 取消
@@ -21,7 +69,7 @@ const AddEditCourt=({ isCourtVisible, title,  handleUpdateVisible }: TProps)=>{
 
   return (
     <>
-        {/* 创建赛事 */}
+        {/* 创建球场 */}
         <Modal
         title={title}
         visible={isCourtVisible}
@@ -44,13 +92,30 @@ const AddEditCourt=({ isCourtVisible, title,  handleUpdateVisible }: TProps)=>{
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 20 }}
           autoComplete="off">
-          <Form.Item label="节目名称" name="episodeName" rules={[{ required: true, message: '请输入节目名称' }]}>
+          <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入球场名称' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="封面" name="cover">
+          <Form.Item label="地址" name="address"  rules={[{ required: true, message: '请输入球场地址' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="推流地址" name="streamUrl">
+          <Form.Item
+            label="关联赛事"
+            name="leagueId"
+            rules={[{ required: true, message: "请选择赛事" }]}
+          >
+            <Select
+              style={{ width: 120 }}
+              disabled={isDisabled}
+              options={userStore.matchList}
+            />
+          </Form.Item>
+          <Form.Item label="球场长度" name="length"  >
+            <Input />
+          </Form.Item>
+          <Form.Item label="总标准杆数" name="par"  >
+            <Input />
+          </Form.Item>
+          <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>
         </Form>

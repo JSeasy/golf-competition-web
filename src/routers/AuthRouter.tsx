@@ -27,13 +27,13 @@ console.log(pathname,'pathnamepathnamepathname')
   // 获取权限路由
   const dynmaicRouter= userStore.authRouter
 
-  const staticRoute=['/loading','/403','404']
+  const staticRoute=['/hole','/loading','/403','404']
   const routerList=[...dynmaicRouter,...staticRoute]
   console.log(routerList,'----',pathname)
-  if(!routerList.includes(pathname)){
-    // 如果没有权限 跳转到403
-    return <Navigate to="/403" replace/>
-  }
+  // if(!routerList.includes(pathname)){
+  //   // 如果没有权限 跳转到403
+  //   return <Navigate to="/403" replace/>
+  // }
 
   return  props.children
 }

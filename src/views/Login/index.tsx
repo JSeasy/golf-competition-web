@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { Form, Input, Button, message, Space, Image } from 'antd';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { setLogin } from '@/store/user';
+import { LoginApi } from './common/services';
 
 const Login: React.FC = () => {
   const uuid = useRef<string>('');
@@ -23,7 +24,7 @@ const Login: React.FC = () => {
   //       remember: false,
   //     };
   const INIT_DATA =  {
-    username: '',
+    userName: '',
     password: '',
     remember: false,
   };
@@ -47,28 +48,28 @@ const Login: React.FC = () => {
   // };
 
   const handleClickLogin = useCallback(
-    async ({ remember, captcha, password, username }: any) => {
+    async ({ password, userName }: any) => {
       try {
         const params = {
-          username,
+          userName,
           password,
-          captcha,
-          uuid: uuid.current,
-          grant_type: 'password',
+          // captcha,
+          // uuid: uuid.current,
+          // grant_type: 'password',
         };
-        dispatch(setLogin('token'));
+        // dispatch(setLogin('token'));
         // 模拟的 API 调用逻辑
-        // const { data, code, msg } = await LoginApi(params);
+        const { data, status, msg } = await LoginApi(params);
 
-        // if (code === 0) {
-        //   localStorage.setItem('userId', data.id);
-        //   getCaptcha();
-        //   dispatch(setLogin(data));
-        //   navigate('/home');
-        // } else {
-        //   msg && message.error(msg);
-        //   getCaptcha();
-        // }
+        if (status === 200) {
+          localStorage.setItem('userId', data.id);
+          // getCaptcha();
+          dispatch(setLogin(data));
+          // navigate('/home');
+        } else {
+          msg && message.error(msg);
+          // getCaptcha();
+        }
       } catch (e) {
         // getCaptcha();
         console.error(e);
@@ -81,9 +82,9 @@ const Login: React.FC = () => {
     <LoginLayout>
       <LoginContainer>
         <LoginFromWarp className="login__warp">
-          <LoginContainerHeader>智慧斗士管理后台</LoginContainerHeader>
+          <LoginContainerHeader>高尔夫管理后台</LoginContainerHeader>
           <Form form={form} initialValues={INIT_DATA} name="login__form" onFinish={handleClickLogin}>
-            {/* <Form.Item name="username" rules={[{ required: true, message: '请输入账号' }]}>
+            <Form.Item name="userName" rules={[{ required: true, message: '请输入账号' }]}>
               <Input prefix={<UserOutlined className="site-form-item-icon" />} size="large" placeholder="账号" />
             </Form.Item>
             <Form.Item name="password" rules={[{ required: true, message: '请输入密码' }]}>
@@ -94,7 +95,7 @@ const Login: React.FC = () => {
                 placeholder="密码"
               />
             </Form.Item>
-            <Space>
+            {/* <Space>
               <Form.Item name="captcha" rules={[{ required: true, message: '请输入验证码' }]}>
                 <Input prefix={<SafetyOutlined className="site-form-item-icon" />} size="large" placeholder="验证码" />
               </Form.Item>
@@ -148,11 +149,12 @@ const LoginContainerHeader = styled.h1`
   flex-direction: column;
   margin-bottom: 20px;
   font-size: 32px;
+  color: rgba(0, 0, 0, 0.85);
   > img {
     display: block;
     height: 44px;
     margin-bottom: 10px;
-  }
+  } 
   > span {
     color: rgba(0, 0, 0, 0.85);
     font-weight: 600;

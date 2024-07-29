@@ -1,63 +1,52 @@
-import { defineConfig,loadEnv } from 'vite'
-import react from '@vitejs/plugin-react'
-import {resolve} from 'path'
-import viteCompression from 'vite-plugin-compression'
-import { warppEnv } from './src/utils/getEnv';
+// vite.config.ts 或 vite.config.js
 
-// https://vitejs.dev/config/
-export default defineConfig((mode:ConfigEnv):UserConfig=>{
-  const env=loadEnv(mode.mode,process.cwd())
-  const viteEnv=warppEnv(env)
- return {
-  plugins: [
-    react(),
-    viteEnv.VITE_USE_COMPRESS && viteCompression({
-      verbose:true,
-      disable:false,
-      threshold:10240,
-      algorithm:"gzip",
-      ext:'.gz',
-      deleteOriginFile:false,
-      filter:/\.(js|mjs|json|css|html)$/i,
-    })
-  ],
-  resolve:{
-    alias:{
-      "@":resolve(__dirname, 'src')
-    }
-  },
-  server:{
-    host:"0.0.0.0",
-    port:viteEnv.VITE_PORT,
-    open:viteEnv.VITE_OPEN,
-    proxy:{
-      // '/api':{
-      //   target:viteEnv.VITE_API_URL,
-      //   changeOrigin:true,
-      //   rewrite:(path)=>path.replace(/^\/api/,'')
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { resolve } from 'path';
+import { loadEnv } from 'vite';
 
-      // }
-    }
-  },
-  build:{
-    outDir:'dist',
-    // esbuild,打包更快，但是不能去除console.log,shiyong terser,可以去除console，log
-    // minify:'terser',
-    // terserOptions:{
-    //   compress:{
-    //     drop_console:viteEnv.VITE_DROP_CONSOLE,
-    //     drop_debugger:true
-    //   }
-    // }
-    minify:'esbuild',
-    rollupOptions:{
-      output:{
-        chunkFildNames:'assets/js/[name]-[hash].js',
-        entryFildNames:'static/js/[name]-[hash].js',
-        assetFildNames:'static/[ext]/[name]-[hash].[ext]'
-      }
-    }
-  }
- }
-})
- 
+export default defineConfig(({ mode }) => {
+  console.log(1111111111)
+  const env = loadEnv(mode, process.cwd());
+  
+  // 将加载的环境变量包装成一个对象
+  const viteEnv:any = Object.keys(env).reduce((prev, key) => {
+    prev[key] = env[key];
+    return prev;
+  }, {});
+  console.log(viteEnv.VITE_API_URL,'viteEnv.VITE_API_URLviteEnv.VITE_API_URL')
+
+  return {
+    plugins: [
+      react(), // React 插件
+    ],
+    resolve: {
+      alias: {
+        '@': resolve(__dirname, 'src'), // 设置别名，方便引用
+      },
+    },
+    server: {
+      host: '127.0.0.1', // 服务器地址
+      port: viteEnv.VITE_PORT, // 使用环境变量设置端口
+      open: viteEnv.VITE_OPEN, // 是否自动打开浏览器
+      proxy: {
+        '/api': {
+          target: viteEnv.VITE_API_URL, // 使用环境变量设置代理目标
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/api/, ''),
+        },
+      },
+    },
+    build: {
+      outDir: 'dist', // 打包输出目录
+      minify: 'esbuild', // 使用 esbuild 进行代码压缩
+      rollupOptions: {
+        output: {
+          chunkFileNames: 'assets/js/[name]-[hash].js',
+          entryFileNames: 'static/js/[name]-[hash].js',
+          assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
+        },
+      },
+    },
+  };
+});

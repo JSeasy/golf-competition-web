@@ -46,17 +46,37 @@ const LayoutMenu = () => {
           label: "赛事管理",
         },
         {
+          path: "/court",
+          label: "球场管理",
+          // children: [
+          //   {
+          //     path: "/court/court",
+          //     label: "球场管理",
+          //   },
+          //   {
+          //     path: "/court/hole",
+          //     label: "球洞管理",
+          //   },
+          // ],
+        },
+        {
+          path: "/personnel",
+          label: "球员管理",
+        },
+
+        {
+          path: "/group",
+          label: "分组管理",
+        },
+        {
           path: "/schedule",
           label: "赛程管理",
         },
         {
-          path: "/personnel",
-          label: "人员管理",
+          path: "/user",
+          label: "用户管理",
         },
-        {
-          path: "/court",
-          label: "球场管理",
-        },
+
       ];
       setMenuList(deepLooFloat(data));
       setLoading(false);

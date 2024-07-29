@@ -1,0 +1,363 @@
+import {
+  Button,
+  DatePicker,
+  Form,
+  Input,
+  message,
+  Modal,
+  Select,
+  Space,
+} from "antd";
+import { useEffect, useState } from "react";
+import dayjs from "dayjs";
+import { RootState } from "@/store";
+import { getMatchList, getPersonnelList } from "@/store/match";
+import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
+import { MinusCircleOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  GetByLeagueIdGroupApi,
+  GetByLeagueIdPlayerApi,
+  GetScheduleIdListApi,
+  GetSelectByLeagueIdApi,
+  PostAddScheduleListApi,
+  PostUpdateScheduleApi,
+} from "../common/services";
+import { ignore } from "antd/lib/theme/useToken";
+
+type TProps = {
+  isScheduleVisible: boolean;
+  id: string;
+  title: string;
+  handleUpdateVisible: (value: boolean, type: string) => void;
+};
+
+const AddEditSchedule = ({
+  isScheduleVisible,
+  id,
+  title,
+  handleUpdateVisible,
+}: TProps) => {
+  const [proScheduleForm] = Form.useForm();
+  const [options, setOptions] = useState<string[]>([]); // 记录已选人员
+  const [playerList, setPlayerList] = useState<any>([]);
+  const [optionsItem, setOptionsItem] = useState<any>([]);
+  const [alphabetic, setAlphabetic] = useState<any>([]); // 记录已选人员
+  const [isDisabled,setIsDisabled]=useState(false)
+  const [courtList,setCourtList]=useState([])
+  const [leagueId,setLeagueId]=useState<any>()
+  const dispatch = useAppDispatch();
+  const userStore = useAppSelector((state) => state.match);
+
+  useEffect(() => {
+    dispatch(getMatchList());
+  }, [dispatch]);
+
+  useEffect(() => {
+    proScheduleForm.resetFields();
+    setIsDisabled(false)
+    setCourtList([])
+    if (id) {
+      setIsDisabled(true)
+      initFormData();
+    }
+  }, [isScheduleVisible]); // 回显form表单数据
+
+  const initFormData = async () => {
+    try {
+      const { status, data, msg } = await GetScheduleIdListApi({
+        scheduleId: id,
+      });
+      if (status !== 200) {
+        return message.error(msg);
+      }
+      handleSelectLeague(data.gfSchedule.leagueId,data)
+
+
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleScheduleOk = async (value: any) => {
+    console.log(value,'=====')
+    let startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
+    let endTime = value.endTime.format("YYYY-MM-DD HH:mm:ss");
+    let group = value.group.map((item: any) => {
+      return { groupId: item.groupId, playerIds: item.playerIds };
+    });
+    const obj = id
+      ? { gfSchedule: { ...value, id, startTime, endTime }, group }
+      : { gfSchedule: { ...value, startTime, endTime }, group };
+    delete obj.gfSchedule.group;
+    try {
+      const { status } = id
+        ? await PostUpdateScheduleApi({ ...obj })
+        : await PostAddScheduleListApi({ ...obj });
+      if (status !== 200) {
+        message.error("操作失败");
+        return;
+      }
+      id ? message.success("编辑成功") : message.success("创建成功");
+      id
+        ? handleUpdateVisible(false, "edit")
+        : handleUpdateVisible(false, "add");
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleCancel = () => {
+    handleUpdateVisible(false, "");
+  };
+
+  const handleSelectLeague = async (value: number,info) => {
+    const groupRes = await GetByLeagueIdGroupApi({
+      pageSize: 100,
+      pageNum: 1,
+      leagueId: value,
+    });
+    const playerRes = await GetByLeagueIdPlayerApi({
+      pageSize: 100,
+      pageNum: 1,
+      leagueId: value,
+    });
+    setLeagueId(value)
+    handleGetSelectByLeagueId(value)
+    console.log(handleLabel(playerRes.data.list),'handleLabel(playerRes.data.list)')
+    setOptions(handleLabel(playerRes.data.list));
+    setPlayerList(handleLabel(playerRes.data.list));
+    setAlphabetic(groupRes.data.list);
+    let length = groupRes.data.list.length;
+    let arr = Array.from({ length }, () => []);
+    setOptionsItem(arr);
+    if(info.gfSchedule){
+      const idIndexMap = {};
+      groupRes.data.list.forEach((item, index) => {
+        idIndexMap[item.id] = index;
+      });
+      
+      // 对 group 数组进行排序
+      info.group.sort((a, b) => {
+        return idIndexMap[a.groupId] - idIndexMap[b.groupId];
+      });
+      
+      proScheduleForm.setFieldsValue({
+        ...info.gfSchedule,
+        startTime: dayjs(info.gfSchedule.startTime, "YYYY-MM-DD HH:mm:ss"),
+        endTime: dayjs(info.gfSchedule.endTime, "YYYY-MM-DD HH:mm:ss"),
+        group: info.group?info.group.map((item) => ({
+          groupId: item.groupId.toString(),
+          playerIds: item.playerIds,
+        })):[],
+      });
+
+      setTimeout(()=>{
+        let arr1 = info.group.map((item)=>{
+          return item.playerIds
+        })
+        let arr2=arr1.map(group => handleLabel(playerRes.data.list).filter((item) => {
+          if(group.includes(item.value)){
+            return item
+          }
+           
+        }
+          ))
+        setOptionsItem(arr2);
+        const flatArray = arr2.flat();
+        const uniqueFlatArray = Array.from(
+          new Set(flatArray.map(JSON.stringify))
+        ).map(JSON.parse);
+        const resultArray =handleLabel(playerRes.data.list).filter(
+          (mainItem) =>
+            !uniqueFlatArray.some(
+              (nestedItem) => nestedItem.value === mainItem.value
+            )
+        );
+        console.log(resultArray,'resultArray')
+        setOptions(resultArray);
+      },500)
+
+     
+    }else{
+      proScheduleForm.setFieldsValue({
+        group: groupRes.data.list.map((item) => ({
+          groupId: item.id.toString(),
+          playerIds: [],
+        })),
+      });
+    }
+    
+  };
+
+  const handleLabel = (payload: any) => {
+    const object: any = [];
+    for (let i = 0; i < payload?.length; i++) {
+      object.push({
+        label: payload[i].name,
+        value: payload[i].id,
+      });
+    }
+    return object;
+  };
+
+  const handleSelectPerson = (value, option, name) => {
+    optionsItem[name] = option;
+    setOptionsItem(optionsItem);
+    const flatArray = optionsItem.flat();
+    const uniqueFlatArray = Array.from(
+      new Set(flatArray.map(JSON.stringify))
+    ).map(JSON.parse);
+    const resultArray = playerList.filter(
+      (mainItem) =>
+        !uniqueFlatArray.some(
+          (nestedItem) => nestedItem.value === mainItem.value
+        )
+    );
+    setTimeout(() => {
+      setOptions(resultArray);
+    }, 200);
+  };
+
+
+    // 获取球场信息
+    const handleGetSelectByLeagueId = async (leagueId:any) => {
+      const { data, status } = await GetSelectByLeagueIdApi({
+        id: leagueId,
+      });
+      if (status === 200) {
+        setCourtList(handleLabel(data));
+      }
+    };
+
+  return (
+    <>
+      <Modal
+        title={title}
+        visible={isScheduleVisible}
+        destroyOnClose
+        onOk={() => {
+          proScheduleForm
+            .validateFields()
+            .then((values) => {
+              proScheduleForm.resetFields();
+              handleScheduleOk(values);
+            })
+            .catch((info) => {
+              console.log("Validate Failed:", info);
+            });
+        }}
+        onCancel={handleCancel}
+      >
+        <Form
+          form={proScheduleForm}
+          name="formProgram"
+          labelCol={{ span: 4 }}
+          wrapperCol={{ span: 20 }}
+          autoComplete="off"
+        >
+          <Form.Item
+            label="赛程名称"
+            name="name"
+            rules={[{ required: true, message: "请输入赛程名称" }]}
+          >
+            <Input />
+          </Form.Item>
+          {/* <Form.Item
+            label="地点"
+            name="address"
+            rules={[{ required: true, message: "请输入赛程地点" }]}
+          >
+            <Input />
+          </Form.Item> */}
+          <Form.Item
+            label="关联赛事"
+            name="leagueId"
+            rules={[{ required: true, message: "请选择赛事" }]}
+          >
+            <Select
+              style={{ width: 120 }}
+              onChange={handleSelectLeague}
+              disabled={isDisabled}
+              options={userStore.matchList}
+            />
+          </Form.Item>
+          <Form.Item label="球场" name="courseId"  rules={[{ required: true, message: "请选择球场" }]}>
+            <Select
+              style={{ width: 120 }}
+              // onChange={handleChange}
+              options={courtList}
+            />
+          </Form.Item>
+
+          <Form.List name="group">
+            {(fields, { add, remove }) => (
+              <>
+                {fields.map(({ key, name, ...restField }) => (
+                  <Space
+                    key={key}
+                    style={{ display: "flex", marginBottom: 8, marginLeft: 20 }}
+                    align="baseline"
+                  >
+                    <span style={{ display: "inline-block", width: "70px" }}>
+                      {alphabetic[name]?.name}
+                    </span>
+                    <Form.Item
+                      {...restField}
+                      name={[name, "playerIds"]}
+                      rules={[{ required: true, message: "请选择人员" }]}
+                    >
+                      <Select
+                        mode="multiple"
+                        allowClear
+                        style={{ width: "360px" }}
+                        placeholder="请选择人员"
+                        onChange={(value, option) =>
+                          handleSelectPerson(value, option, name)
+                        }
+                        options={options}
+                      />
+                    </Form.Item>
+                  </Space>
+                ))}
+              </>
+            )}
+          </Form.List>
+
+          <Form.Item label="开始时间" name="startTime">
+            <DatePicker
+              showTime
+              format="YYYY-MM-DD HH:mm:ss"
+              onChange={(value, dateString) => {
+                console.log("Selected Time: ", value);
+                console.log("Formatted Selected Time: ", dateString);
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="结束时间" name="endTime">
+            <DatePicker
+              showTime
+              format="YYYY-MM-DD HH:mm:ss"
+              onChange={(value, dateString) => {
+                console.log("Selected Time: ", value);
+                console.log("Formatted Selected Time: ", dateString);
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="赛程状态" name="status">
+            <Select
+              style={{ width: 120 }}
+              options={[
+                { value: "0", label: "未开始" },
+                { value: "1", label: "进行中" },
+                { value: "2", label: "已结束" },
+              ]}
+            />
+          </Form.Item>
+
+        </Form>
+      </Modal>
+    </>
+  );
+};
+
+export default AddEditSchedule;

@@ -8,7 +8,18 @@ const Court=[
     children:[
       {
         path:'/court',
-        element:lazyLoad(React.lazy(()=>import("@/views/Court")))
+        element:lazyLoad(React.lazy(()=>import("@/views/Court"))),
+        // children:[
+        //   {
+        //     path:'/court/court',
+        //     element:lazyLoad(React.lazy(()=>import("@/views/Court")))
+        //   },
+         
+        // ]
+      },
+      {
+        path:'/hole/:id/:leagueId/:courseId',
+        element:lazyLoad(React.lazy(()=>import("@/views/Hole")))
       }
     ]
   }

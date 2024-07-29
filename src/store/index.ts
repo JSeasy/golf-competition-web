@@ -6,6 +6,7 @@ import BreadcrumbReducer from './breadcrumb'
 import MenuReducer from './menu'
 import testReducer from './test'
 import userReducer from './user'
+import matchReducer from './match'
 
 // 组合所有 reducers 成为一个根 reducer
 const rootReducer = combineReducers({
@@ -13,6 +14,7 @@ const rootReducer = combineReducers({
   user: userReducer,
   menu: MenuReducer,
   breadcrumb: BreadcrumbReducer,
+  match:matchReducer
 });
 
 // 配置 persist

@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 
 export interface CounterState {
@@ -10,6 +10,7 @@ const initialState: CounterState = {
   value: 0,
   name: '名字'
 }
+
 
 export const { reducer, actions } = createSlice({
   name: 'counter',

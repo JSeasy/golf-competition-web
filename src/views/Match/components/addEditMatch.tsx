@@ -1,17 +1,86 @@
-import { Form, Input, Modal } from "antd"
+import { DatePicker, Form, Input, message, Modal, Select } from "antd"
+import second from 'first'
+import { GetMatchIdListApi, PostAddMatchListApi, PostUpdateMatchApi,GetMatchTypeApi } from "../common/services"
+import { useEffect, useState } from 'react';
+import  dayjs from "dayjs";
+
 
 type TProps = {
   isMatchVisible: boolean
+  id:string
   title: string
   handleUpdateVisible: (value: boolean, type: string) => void
 }
 
-const AddEditMatch=({ isMatchVisible, title,  handleUpdateVisible }: TProps)=>{
+const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=>{
   const [proMatchForm] = Form.useForm()
+  const [matchTypeList,setMatchTypeList]=useState([])
+  useEffect(()=>{
+    proMatchForm.resetFields()
+    getMatchTypeList()
+    if(id){
+      initFormData()
+    }
+  },[isMatchVisible])
+
+  // 获取比赛类型的数据
+  const getMatchTypeList=async()=>{
+    try{
+      const { status, data } = await GetMatchTypeApi({type:2})
+      if(status===200){
+        setMatchTypeList(handleLabel(data))
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  const handleLabel = (payload: any) => {
+    const object: any = [];
+    for (let i = 0; i < payload?.length; i++) {
+      object.push({
+        label: payload[i].value,
+        value: payload[i].id,
+      });
+    }
+    return object; 
+  };
+  // 回显from表单数据
+  const initFormData = async () => {
+    try {
+      const { status, data, msg } = await GetMatchIdListApi({id})
+      if (status !== 200) {
+        return message.error(msg)
+      }
+      proMatchForm.setFieldsValue({
+        ...data,
+        startDate: dayjs(data.startDate, "YYYY-MM-DD HH:mm:ss"),
+        endDate: dayjs(data.endDate, "YYYY-MM-DD HH:mm:ss"),
+        regDeadline: dayjs(data.regDeadline, "YYYY-MM-DD HH:mm:ss"),
+      })
+    } catch (error) {
+      console.log(error)
+    }
+  }
 
     // 创建/编辑 确定
-    const handleMatchOk=(value:any)=>{
-      handleUpdateVisible(false,"add")
+    const handleMatchOk=async(value:any)=>{
+      let startDate=value.startDate.format('YYYY-MM-DD HH:mm:ss');
+      let endDate=value.endDate.format('YYYY-MM-DD HH:mm:ss');
+      let regDeadline=value.regDeadline.format('YYYY-MM-DD HH:mm:ss');
+      try {
+        const { status } =id ? await PostUpdateMatchApi({ ...value,id, startDate,endDate ,regDeadline}) : await PostAddMatchListApi({ ...value, startDate,endDate ,regDeadline})
+        if (status !== 200) {
+          message.error('操作失败')
+          return
+        }
+        id? message.success('编辑成功') : message.success('创建成功')
+        id? handleUpdateVisible(false, 'edit') : handleUpdateVisible(false, 'add')
+      } catch (error) {
+        console.log(error)
+      }
+      
+      // handleUpdateVisible(false,"add")
     }
   
     // 取消
@@ -44,13 +113,64 @@ const AddEditMatch=({ isMatchVisible, title,  handleUpdateVisible }: TProps)=>{
           labelCol={{ span: 4 }}
           wrapperCol={{ span: 20 }}
           autoComplete="off">
-          <Form.Item label="节目名称" name="episodeName" rules={[{ required: true, message: '请输入节目名称' }]}>
+          <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入赛事名称' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="封面" name="cover">
+          <Form.Item label="地点" name="location"  rules={[{ required: true, message: '请输入赛事地点' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="推流地址" name="streamUrl">
+          <Form.Item label="比赛类型" name="type">
+            <Select
+              style={{ width: 120 }}
+              // onChange={handleChange}
+              options={matchTypeList}
+            />
+          </Form.Item>
+          <Form.Item label="截止日期" name="regDeadline">
+          <DatePicker
+              showTime
+              format="YYYY-MM-DD HH:mm:ss"
+              onChange={(value, dateString) => {
+                console.log('Selected Time: ', value);
+                console.log('Formatted Selected Time: ', dateString);
+              }}
+              // onOk={onOk}
+            />
+          </Form.Item>
+          <Form.Item label="开始时间" name="startDate">
+            <DatePicker
+              showTime
+              format="YYYY-MM-DD HH:mm:ss"
+              onChange={(value, dateString) => {
+                console.log('Selected Time: ', value);
+                console.log('Formatted Selected Time: ', dateString);
+              }}
+              // onOk={onOk}
+            />
+          </Form.Item>
+          <Form.Item label="结束时间" name="endDate">
+          <DatePicker
+              showTime
+              format="YYYY-MM-DD HH:mm:ss"
+              onChange={(value, dateString) => {
+                console.log('Selected Time: ', value);
+                console.log('Formatted Selected Time: ', dateString);
+              }}
+              // onOk={onOk}
+            />
+          </Form.Item>
+
+
+          {/* <Form.Item label="主办方" name="organizer">
+            <Input />
+          </Form.Item>
+          <Form.Item label="赞助商" name="sponsor">
+            <Input />
+          </Form.Item> */}
+          <Form.Item label="比赛轮次" name="round">
+            <Input />
+          </Form.Item>
+          <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>
         </Form>

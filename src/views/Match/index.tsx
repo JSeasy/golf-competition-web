@@ -1,139 +1,213 @@
-import { Button, Form, Input, Modal, Select, Space, Table, TableProps } from "antd"
-import { useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { Button, message, Popconfirm, Select, Space, Table } from "antd";
 import AddEditMatch from "./components/addEditMatch";
+import { DeleteMatchListApi, GetMatchListApi } from "./common/services";
 
-const Match=()=>{
+const Match = () => {
   // 定义表格数据
-  const [dataSource,setDataSource]=useState([])
-  const [title,setTitle]=useState<string>('创建赛事')
-  const [isMatchVisible, setIsMatchVisible] = useState<boolean>(false)
-  
+  const [dataSource, setDataSource] = useState([]);
+  const [title, setTitle] = useState<string>("创建赛事");
+  const [isMatchVisible, setIsMatchVisible] = useState<boolean>(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [currentId, setCurrentId] = useState<number>(NaN)
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+  });
+  const [loading, setLoading] = useState(false);
 
-  const buttonList=[
+  const buttonList = [
     {
-      type: 'create',
-      name: '新建赛事'
-    }
-  ]
+      type: "create",
+      name: "新建赛事",
+    },
+  ];
 
-  interface DataType {
-    key: string;
-    name: string;
-    age: number;
-    address: string;
-    tags: string[];
-  }
-  
-  const columns: TableProps<DataType>['columns'] = [
+  const columns = [
     {
-      title: '名称',
-      dataIndex: 'name',
-      key: 'name',
-      render: (text) => <a>{text}</a>,
-    },
-   
-    {
-      title: '地点',
-      dataIndex: 'address',
-      key: 'address',
+      title: "名称",
+      dataIndex: "name",
+      key: "name",
     },
     {
-      title: '开始日期',
-      dataIndex: 'startTime',
-      key: 'startTime',
+      title: "地点",
+      dataIndex: "location",
+      key: "location",
     },
     {
-      title: '结束日期',
-      dataIndex: 'endTime',
-      key: 'endTime',
+      title: "开始日期",
+      dataIndex: "startDate",
+      key: "startDate",
     },
     {
-      title: '截止日期',
-      dataIndex: 'expirationTime',
-      key: 'expirationTime',
+      title: "结束日期",
+      dataIndex: "endDate",
+      key: "endDate",
     },
     {
-      title: '比赛类型',
-      key: 'type',
-      dataIndex: 'type',
+      title: "报名截止日期",
+      dataIndex: "regDeadline",
+      key: "regDeadline",
     },
     {
-      title: '主办方',
-      key: 'sponsor',
-      dataIndex: 'sponsor',
+      title: "比赛类型",
+      key: "typeName",
+      dataIndex: "typeName",
+    },
+    // {
+    //   title: "主办方",
+    //   key: "organizer",
+    //   dataIndex: "organizer",
+    // },
+    // {
+    //   title: "赞助商",
+    //   key: "sponsor",
+    //   dataIndex: "sponsor",
+    // },
+    {
+      title: "比赛轮次",
+      key: "round",
+      dataIndex: "round",
     },
     {
-      title: '赞助商',
-      key: 'support',
-      dataIndex: 'support',
+      title: "备注",
+      key: "remark",
+      dataIndex: "remark",
     },
     {
-      title: '备注',
-      key: 'remarks',
-      dataIndex: 'remarks',
-    },
-    {
-      title: '操作',
-      key: 'action',
+      title: "操作",
+      key: "action",
       render: (_, record) => (
         <Space size="middle">
-          <a>编辑 {record.name}</a>
-          <a>删除</a>
+          <a onClick={() => handleEdit(record.id)}>编辑</a>
+          {/* <a onClick={() => handleDelate(record)}>删除</a> */}
+          <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.id)}>
+            {/* <Button danger>删除</Button> */}
+            <a type="primary">删除</a>
+          </Popconfirm>
         </Space>
       ),
     },
   ];
 
+  // 获取赛事数据
+  useEffect(() => {
+    handleGetMatchList(pagination.current, pagination.pageSize);
+  }, []);
+
+  // 获取赛事数据
+  const handleGetMatchList = async (pageNum:number,pageSize:number) => {
+    try {
+      setLoading(true);
+      const { data } = await GetMatchListApi({
+        pageNum,// 当前页码，从1开始 
+        pageSize, // 每页显示记录数
+      });
+      setDataSource(data.list);
+      setPagination({
+        current: data.pageNum,
+        pageSize: data.pageSize,
+        total:data.total
+      })
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+    // 分页
+    const handleTableChange = (pagination:any) => {
+      handleGetMatchList(pagination.current, pagination.pageSize);
+      setPagination(pagination);
+    };
+
   // 新建赛事
-  const handleCreatMatch=()=>{
-    setTitle("创建赛事")
-    setIsMatchVisible(true)
-  }
-
-
-
-  // 查询
-  const handleSearch=()=>{
-
-  }
+  const handleCreatMatch = () => {
+    setTitle("创建赛事");
+    setCurrentId(NaN)
+    setIsMatchVisible(true);
+  };
 
   // 修改弹窗状态
-  const handleUpdateVisible=(value:boolean,type:string)=>{
-    setIsMatchVisible(value)
+  const handleUpdateVisible = (value: boolean, type: string) => {
+    setIsMatchVisible(value);
+    handleGetMatchList(pagination.current, pagination.pageSize);
+  };
+
+  // 編輯
+  const handleEdit=(id:number)=>{
+    setTitle("编辑赛事");
+    setCurrentId(id)
+    setIsMatchVisible(true);
+  }
+
+  // 刪除
+  const handleDelate=async(id:number)=>{
+    // console.log(selectedRowKeys,'---')
+    try{
+       await DeleteMatchListApi([id])
+       message.success('删除成功')
+       handleGetMatchList(pagination.current, pagination.pageSize);
+    }catch(error){
+      console.log(error)
+    }
+ 
   }
 
 
+ 
 
-  
-  return(
+  const onSelectChange = (selectedRowKeys: string[]) => {
+    setSelectedRowKeys(selectedRowKeys);
+  };
+
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
+
+  return (
     <>
-          <Space>
+      <Space>
         {buttonList.map((item, index) => (
           <Button onClick={handleCreatMatch} type="primary" key={index}>
             {item.name}
           </Button>
         ))}
-
-        <Select
+        {/* <Select
           style={{ width: 300 }}
           showSearch
           placeholder="赛事名称"
           optionFilterProp="children"
-          onChange={handleSearch}
+          onChange={() => {}}
           options={[
-            { value: 'jack', label: 'Jack' },
-            { value: 'lucy', label: 'Lucy' },
-            { value: 'Yiminghe', label: 'yiminghe' },
-            { value: 'disabled', label: 'Disabled', disabled: true },
+            { value: "jack", label: "Jack" },
+            { value: "lucy", label: "Lucy" },
+            { value: "Yiminghe", label: "yiminghe" },
+            { value: "disabled", label: "Disabled", disabled: true },
           ]}
-          >
-        </Select>
+        /> */}
       </Space>
 
-    <Table columns={columns} dataSource={dataSource} />
+      <Table
+        columns={columns}
+        dataSource={dataSource}
+        rowSelection={rowSelection}
+        rowKey={(record) => record.id}
+        pagination={pagination}
+        loading={loading}
+        onChange={handleTableChange}
+      />
 
-    <AddEditMatch isMatchVisible={isMatchVisible} title={title}  handleUpdateVisible={handleUpdateVisible}/>
+      <AddEditMatch
+        isMatchVisible={isMatchVisible}
+        id={currentId}
+        title={title}
+        handleUpdateVisible={handleUpdateVisible}
+      />
     </>
-  )
-}
-export default Match
+  );
+};
+
+export default Match;

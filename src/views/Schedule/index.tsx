@@ -1,162 +1,215 @@
-import { Button, Form, Input, Modal, Select, Space, Table, TableProps } from "antd"
-import { useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { Button, message, Popconfirm, Select, Space, Table } from "antd";
+import AddEditSchedule from "./components/addEditSchedule";
+import { DeleteScheduleListApi, GetScheduleListApi } from "./common/services";
+import { Link } from "react-router-dom";
 
-const Schedule=()=>{
+
+const Schedule = () => {
   // 定义表格数据
-  const [dataSource,setDataSource]=useState([])
-  const [title,setTitle]=useState<string>('创建赛程')
-  const [isScheduleVisible, setIsScheduleVisible] = useState<boolean>(false)
-  const [proScheduleForm] = Form.useForm()
+  const [dataSource, setDataSource] = useState([]);
+  const [title, setTitle] = useState<string>("创建赛程");
+  const [isScheduleVisible, setIsScheduleVisible] = useState<boolean>(false);
+  const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+  const [currentId, setCurrentId] = useState<number>(NaN)
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: 10,
+    total: 0,
+  });
+  const [loading, setLoading] = useState(false);
 
-  const buttonList=[
+  const buttonList = [
     {
-      type: 'create',
-      name: '新建赛程'
-    }
-  ]
+      type: "create",
+      name: "新建赛程",
+    },
+  ];
 
-  interface DataType {
-    key: string;
-    name: string;
-    age: number;
-    address: string;
-    tags: string[];
-  }
-  
-  const columns: TableProps<DataType>['columns'] = [
+  const columns = [
     {
-      title: '名称',
+      title: '赛程名称',
       dataIndex: 'name',
       key: 'name',
-      render: (text) => <a>{text}</a>,
-    },
-   
-    {
-      title: '比赛轮次',
-      dataIndex: 'address',
-      key: 'address',
     },
     {
-      title: '赛程时间',
-      dataIndex: 'scheduleTime',
-      key: 'scheduleTime',
+      title: '所属赛事',
+      key: 'leagueName',
+      dataIndex: 'leagueName',
     },
+    {
+      title: '球场',
+      key: 'courseName',
+      dataIndex: 'courseName',
+    },
+    // {
+    //   title: '地点',
+    //   dataIndex: 'address',
+    //   key: 'address',
+    // },
+    // {
+    //   title: '比赛轮次',
+    //   dataIndex: 'round',
+    //   key: 'round',
+    // },
+    // {
+    //   title: '赛程时间',
+    //   dataIndex: 'date',
+    //   key: 'date',
+    // },
     {
       title: '开始时间',
       dataIndex: 'startTime',
       key: 'startTime',
     },
-    {
-      title: '结束时间',
-      dataIndex: 'endTime',
-      key: 'endTime',
-    },
+    // {
+    //   title: '结束时间',
+    //   dataIndex: 'endTime',
+    //   key: 'endTime',
+    // },
  
-    {
-      title: '赛程状态',
-      key: 'scheduleState',
-      dataIndex: 'scheduleState',
-    },
+    // {
+    //   title: '赛程状态',
+    //   key: 'status',
+    //   dataIndex: 'status',
+    // },
     {
       title: '备注',
-      key: 'remarks',
-      dataIndex: 'remarks',
+      key: 'remark',
+      dataIndex: 'remark',
     },
     {
-      title: '操作',
-      key: 'action',
+      title: "操作",
+      key: "action",
       render: (_, record) => (
         <Space size="middle">
-          <a>编辑 {record.name}</a>
-          <a>删除</a>
+          <Link  to={`/hole/${record.id}/${record.leagueId}/${record.courseId}`}>进入球洞管理</Link>
+          <a onClick={() => handleEdit(record.id)}>编辑</a>
+          <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.id)}>
+            <a type="primary">删除</a>
+          </Popconfirm>
         </Space>
       ),
-    },
+    }, 
   ];
 
+  // 获取赛程数据
+  useEffect(() => {
+    handleGetScheduleList(pagination.current, pagination.pageSize);
+  }, []);
+
+  // 获取赛程数据
+  const handleGetScheduleList = async (pageNum:number,pageSize:number) => {
+    try {
+      setLoading(true);
+      const { data } = await GetScheduleListApi({
+        pageNum: pageNum,// 当前页码，从1开始 
+        pageSize: pageSize, // 每页显示记录数
+      });
+      setDataSource(data.list);
+      setPagination({
+        current: data.pageNum,
+        pageSize: data.pageSize,
+        total:data.total
+      })
+      setLoading(false);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+    // 分页
+    const handleTableChange = (pagination:any) => {
+      handleGetScheduleList(pagination.current, pagination.pageSize);
+      setPagination(pagination);
+    };
+
   // 新建赛程
-  const handleCreatSchedule=()=>{
+  const handleCreatSchedule = () => {
+    setTitle("创建赛程");
+    setCurrentId(NaN)
+    setIsScheduleVisible(true);
+  };
 
+  // 修改弹窗状态
+  const handleUpdateVisible = (value: boolean, type: string) => {
+    setIsScheduleVisible(value);
+    handleGetScheduleList(pagination.current, pagination.pageSize);
+  };
+
+  // 編輯
+  const handleEdit=(id:number)=>{
+    setTitle("编辑赛程");
+    setCurrentId(id)
+    setIsScheduleVisible(true);
   }
 
-  // 创建/编辑 确定
-  const handleScheduleOk=()=>{
-
+  // 刪除
+  const handleDelate=async(id:number)=>{
+    // console.log(selectedRowKeys,'---')
+    try{
+       await DeleteScheduleListApi([id])
+       message.success('删除成功')
+       handleGetScheduleList(pagination.current, pagination.pageSize);
+    }catch(error){
+      console.log(error)
+    }
+ 
   }
 
-  // 取消
-  const handleCancel=()=>{
 
-  }
+ 
 
-  // 查询
-  const handleSearch=()=>{
+  const onSelectChange = (selectedRowKeys: string[]) => {
+    setSelectedRowKeys(selectedRowKeys);
+  };
 
-  }
+  const rowSelection = {
+    selectedRowKeys,
+    onChange: onSelectChange,
+  };
 
-
-
-  
-  return(
+  return (
     <>
-          <Space>
+      <Space>
         {buttonList.map((item, index) => (
           <Button onClick={handleCreatSchedule} type="primary" key={index}>
             {item.name}
           </Button>
         ))}
-
-        <Select
+        {/* <Select
           style={{ width: 300 }}
           showSearch
           placeholder="赛程名称"
           optionFilterProp="children"
-          onChange={handleSearch}
+          onChange={() => {}}
           options={[
-            { value: 'jack', label: 'Jack' },
-            { value: 'lucy', label: 'Lucy' },
-            { value: 'Yiminghe', label: 'yiminghe' },
-            { value: 'disabled', label: 'Disabled', disabled: true },
+            { value: "jack", label: "Jack" },
+            { value: "lucy", label: "Lucy" },
+            { value: "Yiminghe", label: "yiminghe" },
+            { value: "disabled", label: "Disabled", disabled: true },
           ]}
-          >
-        </Select>
+        /> */}
       </Space>
-    {/* 创建赛程 */}
-    <Modal
+
+      <Table
+        columns={columns}
+        dataSource={dataSource}
+        rowSelection={rowSelection}
+        rowKey={(record) => record.id}
+        pagination={pagination}
+        loading={loading}
+        onChange={handleTableChange}
+      />
+
+      <AddEditSchedule
+        isScheduleVisible={isScheduleVisible}
+        id={currentId}
         title={title}
-        visible={isScheduleVisible}
-        destroyOnClose
-        onOk={() => {
-          proScheduleForm
-            .validateFields()
-            .then(values => {
-              proScheduleForm.resetFields()
-              handleScheduleOk(values)
-            })
-            .catch(info => {
-              console.log('Validate Failed:', info)
-            })
-        }}
-        onCancel={handleCancel}>
-        <Form
-          form={proScheduleForm}
-          name="formProgram"
-          labelCol={{ span: 4 }}
-          wrapperCol={{ span: 20 }}
-          autoComplete="off">
-          <Form.Item label="节目名称" name="episodeName" rules={[{ required: true, message: '请输入节目名称' }]}>
-            <Input />
-          </Form.Item>
-          <Form.Item label="封面" name="cover">
-            <Input />
-          </Form.Item>
-          <Form.Item label="推流地址" name="streamUrl">
-            <Input />
-          </Form.Item>
-        </Form>
-      </Modal>
-    <Table columns={columns} dataSource={dataSource} />
+        handleUpdateVisible={handleUpdateVisible}
+      />
     </>
-  )
-}
-export default Schedule
+  );
+};
+
+export default Schedule;
