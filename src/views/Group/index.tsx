@@ -35,11 +35,11 @@ const Group = () => {
       dataIndex: "leagueName",
       key: "leagueName",
     },
-    {
-      title: "分组日期",
-      dataIndex: "date",
-      key: "date",
-    },
+    // {
+    //   title: "分组日期",
+    //   dataIndex: "date",
+    //   key: "date",
+    // },
     {
       title: "备注",
       key: "remark",

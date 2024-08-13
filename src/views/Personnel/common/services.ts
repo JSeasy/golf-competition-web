@@ -137,4 +137,11 @@ export const DeletePersonnelListApi = (params:number[]): Promise<any> => {
     return Get('/dictionary/selectByType', { params })
   }
 
+
+    /**
+ * @description 下载模版
+ */
+      export const GetDownloadTemplate = (): Promise<any> => {
+        return Get('/player/downloadTemplate', { responseType: 'blob' });
+      }
   

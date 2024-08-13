@@ -1,11 +1,11 @@
 import axios, { Method, AxiosRequestConfig } from 'axios'
-
 import { message } from 'antd'
-
 import store from "@/store";
+
 export type TResult<T = any> = Promise<{ code: number, data: T, msg: string }>;
+
 const request = axios.create({
-  baseURL:import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.VITE_API_URL,
   headers: { 'Content-Type': 'application/json' },
   withCredentials: false
 })
@@ -27,7 +27,7 @@ request.interceptors.request.use(
     // data.platform = TOKEN;
     return _config
   },
-  (error:any) => {
+  (error: any) => {
     return Promise.reject(error)
   }
 )
@@ -55,13 +55,13 @@ request.interceptors.response.use(
         return res.data
       case 10020:
       case 10021:
-        window.location.href = '/guanli-ddz/#/login' // react 路由组件跳转需要使用hooks方式，所以写成原生跳转
+        window.location.href = '/match' // react 路由组件跳转需要使用hooks方式，所以写成原生跳转
       default:
         // message.error(msg || '服务器错误')
         return Promise.reject(res)
     }
   },
-  (err:any) => {
+  (err: any) => {
     switch (err?.response?.status) {
       case 400:
         break
@@ -82,6 +82,7 @@ interface RequestOptions extends Partial<AxiosRequestConfig> {
   isForm?: boolean;
   transformParams?: (params: any) => any;
 }
+
 const createMethod =
   (method: Method = 'get') =>
     (url: string, options?: RequestOptions) => {
@@ -92,6 +93,7 @@ const createMethod =
         headers = {},
         transformParams,
         params,
+        responseType,
         ...args
       } = options || {}
 
@@ -130,6 +132,7 @@ const createMethod =
       return request(url, {
         method,
         headers,
+        responseType, // 添加 responseType
         ...data,
         ...args
       } as any) as Promise<any>

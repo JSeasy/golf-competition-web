@@ -1,0 +1,296 @@
+import { Button } from "antd";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { GetShowBoarApi } from "../common/services";
+import "./Statistics.css";
+
+const DataStatistics = () => {
+  const navigate = useNavigate();
+  const [dataList, setDataList] = useState<any>();
+  const [color, setColor] = useState("red");
+  const location = useLocation();
+  const [pageNum, setPageNum] = useState(1);
+  const [tatalPage, setTatalPage] = useState(1);
+  const { leagueId, scheduleId } = location.state || {};
+
+  useEffect(() => {
+    if (!leagueId || !scheduleId) {
+      navigate("/statistics");
+    }
+    handleGetDataList();
+    const timeIntervalId = setInterval(() => {
+      handleGetDataList();
+    }, 2000);
+    // 动画闪烁
+    const colors = ["#5ad692", "#C7EBD1"];
+    let index = 0;
+    const interval = setInterval(() => {
+      index = (index + 1) % colors.length;
+      setColor(colors[index]);
+    }, 400);
+    return () => {
+      clearInterval(timeIntervalId);
+      clearInterval(interval);
+    };
+  }, [pageNum]);
+
+  useEffect(() => {
+    const timePaging = setInterval(() => {
+      let page = pageNum + 1;
+      if (page > Math.ceil(tatalPage / 15)) {
+        page = 1;
+      }
+      setPageNum(page);
+    }, 15000);
+    return () => {
+      clearInterval(timePaging);
+    };
+  }, [tatalPage, pageNum]);
+
+  const handleGetDataList = async () => {
+    try {
+      const { status, data } = await GetShowBoarApi({
+        leagueId: leagueId,
+        scheduleId: scheduleId,
+        pageNum: pageNum,
+        pageSize: 15,
+      });
+      if (status === 200) {
+        data["list"] = data.pageInfo.list;
+        setDataList(data);
+        setTatalPage(data.pageInfo.totalItems);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const calculateGroupNameCounts = (list: any[]) => {
+    const groupCounts: { [key: string]: number } = {};
+    list.forEach((item) => {
+      if (groupCounts[item.group]) {
+        groupCounts[item.group]++;
+      } else {
+        groupCounts[item.group] = 1;
+      }
+    });
+    return groupCounts;
+  };
+
+  const groupNameCounts = dataList?.list
+    ? calculateGroupNameCounts(dataList.list)
+    : {};
+
+  const handleback = () => {
+    navigate("/statistics", {
+      state: { leagueId: leagueId, scheduleId: scheduleId },
+    });
+  };
+
+  return (
+    <>
+      <div style={{ padding: "20px", boxSizing: "border-box" }}>
+        <div className="title">
+          <div className="back">
+            <img
+              src="../../../image/back.png"
+              alt=""
+              onClick={() => handleback()}
+            />
+          </div>
+          {dataList?.leagueName}
+        </div>
+        <div className="statistical-content">
+          <div className="statistical-rankings">
+            <table className="statistics-table">
+              <thead>
+                <tr>
+                  <th style={{ height: "65px" }} rowSpan={2}>
+                    排行榜
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {dataList?.playerBoard && dataList?.playerBoard.list.length ? (
+                  dataList?.playerBoard.list.map((item: any, index: number) => (
+                    <tr key={index}>
+                      <td className="rankings">
+                        <span style={{ marginRight: "20px", color: "#526377" }}>
+                          {item.order}
+                        </span>
+                        <img
+                            style={{width:'26px',verticalAlign: 'sub',marginRight:"10px"}}
+                              src={item.nationalFlag}
+                            />
+                        <span>
+                        {item.name}
+                        (
+                        {item.sex === "1" ? (
+                            <img
+                            style={{width:'13px',verticalAlign: 'middle'}}
+                              src="../../../image/male.png"
+                              alt="男"
+                            />
+                          ) : (
+                            <img
+                            style={{width:'15px',verticalAlign: 'middle'}}
+                              src="../../../image/female.png"
+                              alt="女"
+                            />
+                          )}
+                        )
+                        </span>
+                        <span
+                          style={{ float: "right", color: "rgb(8 152 19)" }}
+                        >
+                          {item.score}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={4}>暂无数据</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+          <div className="statistical-achievements">
+            <table className="statistics-table">
+              <thead>
+                <tr>
+                  <th rowSpan={2}>组</th>
+                  <th rowSpan={2}>球员</th>
+                  <th rowSpan={2}>状态</th>
+                  {dataList?.holeList.map((item: any, index: number) =>
+                    index < 9 ? <th key={item.id}>{item.holeNumber}</th> : null
+                  )}
+                  <th>OUT</th>
+                  {dataList?.holeList.map((item: any, index: number) =>
+                    index >= 9 ? <th key={item.id}>{item.holeNumber}</th> : null
+                  )}
+                  <th>IN</th>
+                  <th rowSpan={2}>当天成绩</th>
+                  <th rowSpan={2}>总成绩</th>
+                </tr>
+                <tr>
+                  {dataList?.holeList.map((item: any, index: number) =>
+                    index < 9 ? (
+                      <th className="holeNumber" key={item.id}>
+                        {item.par}
+                      </th>
+                    ) : null
+                  )}
+                  <th className="holeNumber">{dataList?.outPar}</th>
+                  {dataList?.holeList.map((item: any, index: number) =>
+                    index >= 9 ? (
+                      <th className="holeNumber" key={item.id}>
+                        {item.par}
+                      </th>
+                    ) : null
+                  )}
+                  <th className="holeNumber">{dataList?.inPar}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dataList?.list && dataList.list.length > 0 ? (
+                  dataList.list.map((item: any, index: number) => {
+                    const shouldRenderGroupName =
+                      index === 0 ||
+                      dataList.list[index - 1].group !== item.group;
+                    return (
+                      <tr key={index}>
+                        {shouldRenderGroupName && (
+                          <td rowSpan={groupNameCounts[item.group]}>
+                            {item.group}
+                          </td>
+                        )}
+                        <td className="playerName">
+                        <img
+                            style={{width:'26px',verticalAlign: 'sub',marginRight:"3px"}}
+                              src={item.nationalFlag}
+                            />
+                          {item.name}
+                          {item.sex === "1" ? (
+                            <img
+                            style={{width:'13px',verticalAlign: 'middle',float:"right"}}
+                              src="../../../image/male.png"
+                              alt="男"
+                            />
+                          ) : (
+                            <img
+                            style={{width:'15px',verticalAlign: 'middle',float:"right"}}
+                              src="../../../image/female.png"
+                              alt="女"
+                            />
+                          )}
+                        </td>
+                        <td
+                          className="status"
+                          dangerouslySetInnerHTML={{ __html: item.status }}
+                        />
+                        {item.holeAndScore &&
+                          item.holeAndScore.map((i: any, index1: number) =>
+                            index1 < 9 ? (
+                              <td
+                                className={
+                                  Number(item.nextHoleNumber) === index1 + 1
+                                    ? "highlight"
+                                    : "holeScore"
+                                }
+                                style={{
+                                  background:
+                                    Number(item.nextHoleNumber) === index1 + 1
+                                      ? color
+                                      : "",
+                                }}
+                                key={index1}
+                              >
+                                {i}
+                              </td>
+                            ) : null
+                          )}
+                        <td className="out-in">{item.outScore}</td>
+                        {item.holeAndScore &&
+                          item.holeAndScore.map((i: any, index1: number) =>
+                            index1 >= 9 ? (
+                              <td
+                                className={
+                                  Number(item.nextHoleNumber) === index1 + 1
+                                    ? "highlight"
+                                    : "holeScore"
+                                }
+                                style={{
+                                  background:
+                                    Number(item.nextHoleNumber) === index1 + 1
+                                      ? color
+                                      : "",
+                                }}
+                                key={index1}
+                              >
+                                {i}
+                              </td>
+                            ) : null
+                          )}
+                        <td className="out-in">{item.inScore}</td>
+                        <td>{item.todayTotalScore}</td>
+                        <td className="totalScore">{item.allTotalScore}</td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={29}>暂无数据</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default DataStatistics;

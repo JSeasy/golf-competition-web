@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, message, Modal, Popconfirm, Select, Space, Table, Upload, UploadProps } from "antd";
 import AddEditPersonnel from "./components/addEditPersonnel";
-import { DeletePersonnelListApi, GetPersonnelListApi,  GetPersonnelByLeagueIdApi } from "./common/services";
+import { DeletePersonnelListApi, GetPersonnelListApi,  GetPersonnelByLeagueIdApi, GetDownloadTemplate } from "./common/services";
 import { UploadOutlined } from "@ant-design/icons";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { getMatchList } from "@/store/match";
@@ -312,6 +312,26 @@ const Personnel = () => {
     }
    
   } 
+
+// 下载模版
+const handleDownloadTemplate = async () => {
+  try {
+    const response = await GetDownloadTemplate();
+
+    if (response) {
+      const url = window.URL.createObjectURL(new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', '球员录入模版.xlsx'); // 设置下载文件名
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  } catch (error) {
+    console.error('下载模版失败:', error);
+    message.error('下载模版失败');
+  }
+}
   return (
     <>
       <Space style={{width:'100%',display:'flex',justifyContent:"space-between"}}>
@@ -322,7 +342,7 @@ const Personnel = () => {
           </Button>
         ))}
 
-        <Select
+        <Select 
           style={{ width: 300,marginLeft:'20px' }}
           showSearch
           placeholder="赛事名称"
@@ -331,6 +351,14 @@ const Personnel = () => {
           options={userStore.matchList}
         />
         </div>
+        <div>
+        <Button
+          type="primary"
+          onClick={handleDownloadTemplate}
+          style={{ marginRight: "30px" }}
+        >
+          下载模版
+        </Button>
        
                      <Button
           type="primary"
@@ -339,6 +367,8 @@ const Personnel = () => {
         >
           批量导入
         </Button>
+        </div>
+        
       </Space>
 
       <Table

@@ -5,10 +5,11 @@ import {
   Input,
   message,
   Modal,
+  notification,
   Select,
   Space,
 } from "antd";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
 import { RootState } from "@/store";
 import { getMatchList, getPersonnelList } from "@/store/match";
@@ -23,7 +24,12 @@ import {
   PostUpdateScheduleApi,
 } from "../common/services";
 import { ignore } from "antd/lib/theme/useToken";
+import type { NotificationArgsProps } from 'antd';
+import * as React from "react";
 
+type NotificationPlacement = NotificationArgsProps['placement'];
+
+const Context = React.createContext({ name: 'Default' });
 type TProps = {
   isScheduleVisible: boolean;
   id: string;
@@ -42,9 +48,11 @@ const AddEditSchedule = ({
   const [playerList, setPlayerList] = useState<any>([]);
   const [optionsItem, setOptionsItem] = useState<any>([]);
   const [alphabetic, setAlphabetic] = useState<any>([]); // 记录已选人员
-  const [isDisabled,setIsDisabled]=useState(false)
-  const [courtList,setCourtList]=useState([])
-  const [leagueId,setLeagueId]=useState<any>()
+  const [isDisabled, setIsDisabled] = useState(false);
+  const [courtList, setCourtList] = useState([]);
+  const [leagueId, setLeagueId] = useState<any>();
+  const [api, contextHolder] = notification.useNotification();
+  const [modalWidth, setModalWidth] = useState(600);
   const dispatch = useAppDispatch();
   const userStore = useAppSelector((state) => state.match);
 
@@ -54,10 +62,11 @@ const AddEditSchedule = ({
 
   useEffect(() => {
     proScheduleForm.resetFields();
-    setIsDisabled(false)
-    setCourtList([])
+    setModalWidth(600); 
+    setIsDisabled(false);
+    setCourtList([]);
     if (id) {
-      setIsDisabled(true)
+      setIsDisabled(true);
       initFormData();
     }
   }, [isScheduleVisible]); // 回显form表单数据
@@ -70,18 +79,15 @@ const AddEditSchedule = ({
       if (status !== 200) {
         return message.error(msg);
       }
-      handleSelectLeague(data.gfSchedule.leagueId,data)
-
-
+      handleSelectLeague(data.gfSchedule.leagueId, data);
     } catch (error) {
       console.log(error);
     }
   };
 
   const handleScheduleOk = async (value: any) => {
-    console.log(value,'=====')
     let startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
-    let endTime = value.endTime.format("YYYY-MM-DD HH:mm:ss");
+    let endTime = value.endTime?value.endTime.format("YYYY-MM-DD HH:mm:ss"):null;
     let group = value.group.map((item: any) => {
       return { groupId: item.groupId, playerIds: item.playerIds };
     });
@@ -97,7 +103,12 @@ const AddEditSchedule = ({
         message.error("操作失败");
         return;
       }
-      id ? message.success("编辑成功") : message.success("创建成功");
+      if(id){
+        message.success("编辑成功")
+      }else{
+        message.success("创建成功")
+        openNotification('top');
+      }
       id
         ? handleUpdateVisible(false, "edit")
         : handleUpdateVisible(false, "add");
@@ -106,11 +117,19 @@ const AddEditSchedule = ({
     }
   };
 
+  const openNotification = (placement: NotificationPlacement) => {
+    api.info({
+      message: `请及时添加球洞信息`,
+      description: '',
+      placement,
+    });
+  };
+
   const handleCancel = () => {
     handleUpdateVisible(false, "");
   };
 
-  const handleSelectLeague = async (value: number,info) => {
+  const handleSelectLeague = async (value: number, info) => {
     const groupRes = await GetByLeagueIdGroupApi({
       pageSize: 100,
       pageNum: 1,
@@ -121,64 +140,64 @@ const AddEditSchedule = ({
       pageNum: 1,
       leagueId: value,
     });
-    setLeagueId(value)
-    handleGetSelectByLeagueId(value)
-    console.log(handleLabel(playerRes.data.list),'handleLabel(playerRes.data.list)')
+    setModalWidth(1100)
+    setLeagueId(value);
+    handleGetSelectByLeagueId(value);
     setOptions(handleLabel(playerRes.data.list));
     setPlayerList(handleLabel(playerRes.data.list));
     setAlphabetic(groupRes.data.list);
     let length = groupRes.data.list.length;
     let arr = Array.from({ length }, () => []);
     setOptionsItem(arr);
-    if(info.gfSchedule){
+    if (info.gfSchedule) {
       const idIndexMap = {};
       groupRes.data.list.forEach((item, index) => {
         idIndexMap[item.id] = index;
       });
-      
+
       // 对 group 数组进行排序
       info.group.sort((a, b) => {
         return idIndexMap[a.groupId] - idIndexMap[b.groupId];
       });
-      
+
       proScheduleForm.setFieldsValue({
         ...info.gfSchedule,
         startTime: dayjs(info.gfSchedule.startTime, "YYYY-MM-DD HH:mm:ss"),
-        endTime: dayjs(info.gfSchedule.endTime, "YYYY-MM-DD HH:mm:ss"),
-        group: info.group?info.group.map((item) => ({
-          groupId: item.groupId.toString(),
-          playerIds: item.playerIds,
-        })):[],
+        endTime: info.gfSchedule.endTime?dayjs(info.gfSchedule.endTime, "YYYY-MM-DD HH:mm:ss"):"",
+        group: info.group
+          ? info.group.map((item) => ({
+              groupId: item.groupId.toString(),
+              playerIds: item.playerIds,
+            }))
+          : [],
       });
 
-      setTimeout(()=>{
-        let arr1 = info.group.map((item)=>{
-          return item.playerIds
-        })
-        let arr2=arr1.map(group => handleLabel(playerRes.data.list).filter((item) => {
-          if(group.includes(item.value)){
-            return item
-          }
-           
-        }
-          ))
+      setTimeout(() => {
+        let arr1 = info.group.map((item) => {
+          return item.playerIds;
+        });
+        let arr2 = arr1.map((group) =>
+          handleLabel(playerRes.data.list).filter((item) => {
+            if (group.includes(item.value)) {
+              return item;
+            }
+          })
+        );
         setOptionsItem(arr2);
         const flatArray = arr2.flat();
         const uniqueFlatArray = Array.from(
           new Set(flatArray.map(JSON.stringify))
         ).map(JSON.parse);
-        const resultArray =handleLabel(playerRes.data.list).filter(
+        const resultArray = handleLabel(playerRes.data.list).filter(
           (mainItem) =>
             !uniqueFlatArray.some(
               (nestedItem) => nestedItem.value === mainItem.value
             )
         );
-        console.log(resultArray,'resultArray')
+        console.log(resultArray, "resultArray");
         setOptions(resultArray);
-      },500)
-
-     
-    }else{
+      }, 500);
+    } else {
       proScheduleForm.setFieldsValue({
         group: groupRes.data.list.map((item) => ({
           groupId: item.id.toString(),
@@ -186,7 +205,6 @@ const AddEditSchedule = ({
         })),
       });
     }
-    
   };
 
   const handleLabel = (payload: any) => {
@@ -218,19 +236,22 @@ const AddEditSchedule = ({
     }, 200);
   };
 
+  // 获取球场信息
+  const handleGetSelectByLeagueId = async (leagueId: any) => {
+    const { data, status } = await GetSelectByLeagueIdApi({
+      id: leagueId,
+    });
+    if (status === 200) {
+      setCourtList(handleLabel(data));
+    }
+  };
 
-    // 获取球场信息
-    const handleGetSelectByLeagueId = async (leagueId:any) => {
-      const { data, status } = await GetSelectByLeagueIdApi({
-        id: leagueId,
-      });
-      if (status === 200) {
-        setCourtList(handleLabel(data));
-      }
-    };
 
+  const contextValue = useMemo(() => ({ name: 'Ant Design' }), []);
   return (
     <>
+      <Context.Provider value={contextValue}>
+      {contextHolder}
       <Modal
         title={title}
         visible={isScheduleVisible}
@@ -246,7 +267,10 @@ const AddEditSchedule = ({
               console.log("Validate Failed:", info);
             });
         }}
-        onCancel={handleCancel}
+        onCancel={() => {
+          handleCancel(); 
+        }}
+        width={modalWidth}
       >
         <Form
           form={proScheduleForm}
@@ -255,107 +279,122 @@ const AddEditSchedule = ({
           wrapperCol={{ span: 20 }}
           autoComplete="off"
         >
-          <Form.Item
-            label="赛程名称"
-            name="name"
-            rules={[{ required: true, message: "请输入赛程名称" }]}
-          >
-            <Input />
-          </Form.Item>
-          {/* <Form.Item
+          <Space size={50}>
+            <div style={{width:'500px'}}>
+              <Form.Item
+                label="赛程名称"
+                name="name"
+                rules={[{ required: true, message: "请输入赛程名称" }]}
+              >
+                <Input />
+              </Form.Item>
+              {/* <Form.Item
             label="地点"
             name="address"
             rules={[{ required: true, message: "请输入赛程地点" }]}
           >
             <Input />
           </Form.Item> */}
-          <Form.Item
-            label="关联赛事"
-            name="leagueId"
-            rules={[{ required: true, message: "请选择赛事" }]}
-          >
-            <Select
-              style={{ width: 120 }}
-              onChange={handleSelectLeague}
-              disabled={isDisabled}
-              options={userStore.matchList}
-            />
-          </Form.Item>
-          <Form.Item label="球场" name="courseId"  rules={[{ required: true, message: "请选择球场" }]}>
-            <Select
-              style={{ width: 120 }}
-              // onChange={handleChange}
-              options={courtList}
-            />
-          </Form.Item>
+              <Form.Item
+                label="关联赛事"
+                name="leagueId"
+                rules={[{ required: true, message: "请选择赛事" }]}
+              >
+                <Select
+                  style={{ width: 120 }}
+                  onChange={handleSelectLeague}
+                  disabled={isDisabled}
+                  options={userStore.matchList}
+                />
+              </Form.Item>
+              <Form.Item
+                label="球场"
+                name="courseId"
+                rules={[{ required: true, message: "请选择球场" }]}
+              >
+                <Select
+                  style={{ width: 120 }}
+                  // onChange={handleChange}
+                  options={courtList}
+                />
+              </Form.Item>
 
-          <Form.List name="group">
-            {(fields, { add, remove }) => (
-              <>
-                {fields.map(({ key, name, ...restField }) => (
-                  <Space
-                    key={key}
-                    style={{ display: "flex", marginBottom: 8, marginLeft: 20 }}
-                    align="baseline"
-                  >
-                    <span style={{ display: "inline-block", width: "70px" }}>
-                      {alphabetic[name]?.name}
-                    </span>
-                    <Form.Item
-                      {...restField}
-                      name={[name, "playerIds"]}
-                      rules={[{ required: true, message: "请选择人员" }]}
-                    >
-                      <Select
-                        mode="multiple"
-                        allowClear
-                        style={{ width: "360px" }}
-                        placeholder="请选择人员"
-                        onChange={(value, option) =>
-                          handleSelectPerson(value, option, name)
-                        }
-                        options={options}
-                      />
-                    </Form.Item>
-                  </Space>
-                ))}
-              </>
-            )}
-          </Form.List>
-
-          <Form.Item label="开始时间" name="startTime">
-            <DatePicker
-              showTime
-              format="YYYY-MM-DD HH:mm:ss"
-              onChange={(value, dateString) => {
-                console.log("Selected Time: ", value);
-                console.log("Formatted Selected Time: ", dateString);
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="结束时间" name="endTime">
-            <DatePicker
-              showTime
-              format="YYYY-MM-DD HH:mm:ss"
-              onChange={(value, dateString) => {
-                console.log("Selected Time: ", value);
-                console.log("Formatted Selected Time: ", dateString);
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="赛程状态" name="status">
-            <Select
-              style={{ width: 120 }}
-              options={[
-                { value: "0", label: "未开始" },
-                { value: "1", label: "进行中" },
-                { value: "2", label: "已结束" },
-              ]}
-            />
-          </Form.Item>
-
+              <Form.Item label="开始时间" name="startTime" rules={[{ required: true, message: "请选择开始时间" }]}>
+                <DatePicker
+                  showTime
+                  format="YYYY-MM-DD HH:mm:ss"
+                  onChange={(value, dateString) => {
+                    console.log("Selected Time: ", value);
+                    console.log("Formatted Selected Time: ", dateString);
+                  }}
+                />
+              </Form.Item>
+              <Form.Item label="结束时间" name="endTime">
+                <DatePicker
+                  showTime
+                  format="YYYY-MM-DD HH:mm:ss"
+                  onChange={(value, dateString) => {
+                    console.log("Selected Time: ", value);
+                    console.log("Formatted Selected Time: ", dateString);
+                  }}
+                />
+              </Form.Item>
+              <Form.Item label="赛程状态" name="status">
+                <Select
+                  style={{ width: 120 }}
+                  options={[
+                    { value: "0", label: "未开始" },
+                    { value: "1", label: "进行中" },
+                    { value: "2", label: "已结束" },
+                  ]}
+                />
+              </Form.Item>
+            </div>
+            <div style={{width:'500px',height:'400px',overflow:'auto'}}>
+              <Form.List name="group">
+                {(fields, { add, remove }) => (
+                  <>
+                    {fields.map(({ key, name, ...restField }) => (
+                      <Space
+                        key={key}
+                        style={{
+                          display: "flex",
+                          marginBottom: 8,
+                          marginLeft: 20,
+                        }}
+                        align="baseline"
+                      >
+                        <span
+                          style={{ display: "inline-block", width: "70px" }}
+                        >
+                          {alphabetic[name]?.name}
+                        </span>
+                        <Form.Item
+                          {...restField}
+                          name={[name, "playerIds"]}
+                          rules={[{ required: true, message: "请选择人员" }]}
+                        >
+                          <Select
+                            mode="multiple"
+                            allowClear
+                            style={{ width: "360px" }}
+                            placeholder="请选择人员"
+                            onChange={(value, option) =>
+                              handleSelectPerson(value, option, name)
+                            }
+                            options={options}
+                          />
+                        </Form.Item>
+                      </Space>
+                    ))}
+                  </>
+                )}
+              </Form.List>
+            </div>
+          </Space>
         </Form>
       </Modal>
+      </Context.Provider>
     </>
   );
 };

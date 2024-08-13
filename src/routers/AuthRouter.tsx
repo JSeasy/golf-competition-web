@@ -11,13 +11,18 @@ const AuthRouter=(props:{children:JSX.Element})=>{
   // 判断是否有token
   const token=store.getState().user.token
   // 如果没有token,跳转登录页
-  if(!token){
-    if(pathname!=='/login'){
-      return <Navigate to="/login" replace/>
-    }else {
-      return props.children
+  if(pathname==='/statistics' || pathname==='/dataStatistics'){
+
+  }else{
+    if(!token){
+      if(pathname!=='/login'){
+        return <Navigate to="/login" replace/>
+      }else {
+        return props.children
+      }
     }
   }
+
 console.log(pathname,'pathnamepathnamepathname')
   if(pathname=='/login'){
     // 跳转到系统中
@@ -27,7 +32,7 @@ console.log(pathname,'pathnamepathnamepathname')
   // 获取权限路由
   const dynmaicRouter= userStore.authRouter
 
-  const staticRoute=['/hole','/loading','/403','404']
+  const staticRoute=['/hole','/loading','/statistics','/dataStatistics','/403','404']
   const routerList=[...dynmaicRouter,...staticRoute]
   console.log(routerList,'----',pathname)
   // if(!routerList.includes(pathname)){

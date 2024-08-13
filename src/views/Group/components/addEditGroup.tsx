@@ -39,7 +39,6 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
       }
       proGroupForm.setFieldsValue({
         ...data,
-        date: dayjs(data.date, "YYYY-MM-DD HH:mm:ss")
       })
     } catch (error) {
       console.log(error)
@@ -48,9 +47,12 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
 
     // 创建/编辑 确定
     const handleGroupOk=async(value:any)=>{
-      let date=value.date.format('YYYY-MM-DD HH:mm:ss');
+      // let date=value.date.format('YYYY-MM-DD HH:mm:ss');
+      if(!value.order){
+        value.order=1
+      }
       try {
-        const { status } =id ? await PostUpdateGroupApi({ ...value,id, date }) : await PostAddGroupListApi({ ...value,date })
+        const { status } =id ? await PostUpdateGroupApi({ ...value,id }) : await PostAddGroupListApi({ ...value })
         if (status !== 200) {
           message.error('操作失败')
           return
@@ -60,8 +62,6 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
       } catch (error) {
         console.log(error)
       }
-      
-      // handleUpdateVisible(false,"add")
     }
   
     // 取消
@@ -105,7 +105,10 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
                 options={userStore.matchList}
               />
           </Form.Item>
-          <Form.Item label="分组时间" name="date">
+          <Form.Item label="击打顺序" name="order" >
+            <Input placeholder="请输入击打顺序，默认为第一洞"/>
+          </Form.Item>
+          {/* <Form.Item label="分组时间" name="date">
             <DatePicker
               showTime
               format="YYYY-MM-DD HH:mm:ss"
@@ -113,9 +116,8 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
                 console.log('Selected Time: ', value);
                 console.log('Formatted Selected Time: ', dateString);
               }}
-              // onOk={onOk}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>

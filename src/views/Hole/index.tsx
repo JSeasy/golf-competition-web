@@ -12,6 +12,7 @@ import {
 import AddEditHole from "./components/addEditHole";
 import {
   DeleteHoleListApi,
+  GetDownloadHoleTemplate,
   GetHoleListApi,
   GetSelectByLeagueIdApi,
 } from "./common/services";
@@ -322,6 +323,26 @@ const Hole = () => {
   //   setCourtId(value);
   // };
 
+  // 下载模版
+const handleDownloadTemplate = async () => {
+  try {
+    const response = await GetDownloadHoleTemplate();
+
+    if (response) {
+      const url = window.URL.createObjectURL(new Blob([response], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', '球洞录入模版.xlsx'); // 设置下载文件名
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  } catch (error) {
+    console.error('下载模版失败:', error);
+    message.error('下载模版失败');
+  }
+}
+
   return (
     <>
       <Space style={{width:'100%',display:'flex',justifyContent:"space-between"}}>
@@ -339,13 +360,24 @@ const Hole = () => {
           </Button>
         ))}
         </div>
-       
+
+        <div>
+        <Button
+          type="primary"
+          onClick={handleDownloadTemplate}
+          style={{ marginRight: "30px" }}
+        >
+          下载模版
+        </Button>
         <Button
           type="primary"
           onClick={handleImport}
         >
           批量导入
         </Button>
+        </div>
+       
+       
 
         {/* <Select
           style={{ width: 300 }}

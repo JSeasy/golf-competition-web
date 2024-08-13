@@ -49,9 +49,9 @@ const AddEditUser=({ isUserVisible,id, title,  handleUpdateVisible }: TProps)=>{
     // 创建/编辑 确定
     const handleUserOk=async(value:any)=>{
       try {
-        const { status } =id ? await PostUpdateUserApi({ ...value,id }) : await PostAddUserListApi({ ...value })
+        const { status ,msg} =id ? await PostUpdateUserApi({ ...value,id }) : await PostAddUserListApi({ ...value })
         if (status !== 200) {
-          message.error('操作失败')
+          message.error(msg)
           return
         }
         id? message.success('编辑成功') : message.success('创建成功')

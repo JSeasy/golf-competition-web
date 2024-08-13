@@ -51,6 +51,14 @@ export const rootRouter=[
   },
   ...routerArray,
   {
+    path:"/statistics",
+    element:lazyLoad(React.lazy(()=>import('@/views/Statistics/index'))),
+  },
+  {
+    path:"/dataStatistics",
+    element:lazyLoad(React.lazy(()=>import('@/views/Statistics/components/Detail'))),
+  },
+  {
     path:"*",
     element:<Navigate to="/404"/>
   },

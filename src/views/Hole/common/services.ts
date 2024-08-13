@@ -123,4 +123,14 @@ export const DeleteHoleListApi = (params:number[]): Promise<any> => {
     }
 
 
+
+    
+    /**
+ * @description 下载模版
+ */
+     export const GetDownloadHoleTemplate = (): Promise<any> => {
+      return Get('/golfHole/downloadTemplate', { responseType: 'blob' });
+    }
+
+
   
