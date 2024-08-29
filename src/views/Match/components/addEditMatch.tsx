@@ -121,7 +121,7 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
           </Form.Item>
           <Form.Item label="比赛类型" name="type">
             <Select
-              style={{ width: 120 }}
+              style={{ width: 375 }}
               // onChange={handleChange}
               options={matchTypeList}
             />

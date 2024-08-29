@@ -301,7 +301,7 @@ const AddEditSchedule = ({
                 rules={[{ required: true, message: "请选择赛事" }]}
               >
                 <Select
-                  style={{ width: 120 }}
+                  style={{ width: 417 }}
                   onChange={handleSelectLeague}
                   disabled={isDisabled}
                   options={userStore.matchList}
@@ -313,7 +313,7 @@ const AddEditSchedule = ({
                 rules={[{ required: true, message: "请选择球场" }]}
               >
                 <Select
-                  style={{ width: 120 }}
+                  style={{ width: 417 }}
                   // onChange={handleChange}
                   options={courtList}
                 />

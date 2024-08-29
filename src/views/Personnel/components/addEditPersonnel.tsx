@@ -294,7 +294,7 @@ const AddEditPersonnel = ({
             rules={[{ required: true, message: "请选择赛事" }]}
           >
             <Select
-              style={{ width: 120 }}
+              style={{ width: 392 }}
               disabled={isDisabled}
               // onChange={handleChangeMatch}
               options={userStore.matchList}状态
@@ -325,6 +325,9 @@ const AddEditPersonnel = ({
             </Col>}
             
           </Row> */}
+             <Form.Item label="设备号" name="deviceId"  rules={[{ required: true, message: "请输入设备号" }]}>
+            <Input />
+          </Form.Item>
           <Form.Item label="所属俱乐部" name="club">
             <Input />
           </Form.Item>

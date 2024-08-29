@@ -89,6 +89,11 @@ const Personnel = () => {
       dataIndex: "leagueName",
     },
     {
+      title:"设备号",
+      key:"deviceId",
+      dataIndex: "deviceId",
+    },
+    {
       title: "职业状态",
       key: "statusName",
       dataIndex: "statusName",

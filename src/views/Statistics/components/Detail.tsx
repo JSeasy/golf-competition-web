@@ -87,6 +87,13 @@ const DataStatistics = () => {
     });
   };
 
+  // 设置隔组变色
+  const getPlayerColor = (groupIndex) => {
+    const colors = ["#caf5d9", "#C3EEF5"]; // 两种颜色
+    return colors[groupIndex % 2]; // 根据组的索引返回颜色
+  };
+
+  let currentGroupIndex = -1;
   return (
     <>
       <div style={{ padding: "20px", boxSizing: "border-box" }}>
@@ -119,26 +126,29 @@ const DataStatistics = () => {
                           {item.order}
                         </span>
                         <img
-                            style={{width:'26px',verticalAlign: 'sub',marginRight:"10px"}}
-                              src={item.nationalFlag}
-                            />
+                          style={{
+                            width: "26px",
+                            verticalAlign: "sub",
+                            marginRight: "10px",
+                          }}
+                          src={item.nationalFlag}
+                        />
                         <span>
-                        {item.name}
-                        (
-                        {item.sex === "1" ? (
+                          {item.name}(
+                          {item.sex === "1" ? (
                             <img
-                            style={{width:'13px',verticalAlign: 'middle'}}
+                              style={{ width: "13px", verticalAlign: "middle" }}
                               src="../../../image/male.png"
                               alt="男"
                             />
                           ) : (
                             <img
-                            style={{width:'15px',verticalAlign: 'middle'}}
+                              style={{ width: "15px", verticalAlign: "middle" }}
                               src="../../../image/female.png"
                               alt="女"
                             />
                           )}
-                        )
+                          )
                         </span>
                         <span
                           style={{ float: "right", color: "rgb(8 152 19)" }}
@@ -196,9 +206,15 @@ const DataStatistics = () => {
               <tbody>
                 {dataList?.list && dataList.list.length > 0 ? (
                   dataList.list.map((item: any, index: number) => {
+                    const prevItem = dataList.list[index - 1];
                     const shouldRenderGroupName =
-                      index === 0 ||
-                      dataList.list[index - 1].group !== item.group;
+                      index === 0 || prevItem.group !== item.group;
+
+                    // 更新当前组索引
+                    if (shouldRenderGroupName) {
+                      currentGroupIndex++;
+                    }
+
                     return (
                       <tr key={index}>
                         {shouldRenderGroupName && (
@@ -206,21 +222,38 @@ const DataStatistics = () => {
                             {item.group}
                           </td>
                         )}
-                        <td className="playerName">
-                        <img
-                            style={{width:'26px',verticalAlign: 'sub',marginRight:"3px"}}
-                              src={item.nationalFlag}
-                            />
+                        <td
+                          className="playerName"
+                          style={{
+                            backgroundColor: getPlayerColor(currentGroupIndex),
+                          }}
+                        >
+                          <img
+                            style={{
+                              width: "26px",
+                              verticalAlign: "sub",
+                              marginRight: "3px",
+                            }}
+                            src={item.nationalFlag}
+                          />
                           {item.name}
                           {item.sex === "1" ? (
                             <img
-                            style={{width:'13px',verticalAlign: 'middle',float:"right"}}
+                              style={{
+                                width: "13px",
+                                verticalAlign: "middle",
+                                float: "right",
+                              }}
                               src="../../../image/male.png"
                               alt="男"
                             />
                           ) : (
                             <img
-                            style={{width:'15px',verticalAlign: 'middle',float:"right"}}
+                              style={{
+                                width: "15px",
+                                verticalAlign: "middle",
+                                float: "right",
+                              }}
                               src="../../../image/female.png"
                               alt="女"
                             />

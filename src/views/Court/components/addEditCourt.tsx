@@ -104,7 +104,7 @@ const AddEditCourt=({ isCourtVisible,id, title,  handleUpdateVisible }: TProps)=
             rules={[{ required: true, message: "请选择赛事" }]}
           >
             <Select
-              style={{ width: 120 }}
+              style={{ width: 392 }}
               disabled={isDisabled}
               options={userStore.matchList}
             />

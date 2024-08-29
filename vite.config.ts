@@ -6,7 +6,6 @@ import { resolve } from 'path';
 import { loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
-  console.log(1111111111)
   const env = loadEnv(mode, process.cwd());
   
   // 将加载的环境变量包装成一个对象
@@ -20,6 +19,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(), // React 插件
     ],
+    // base: '/dist/',
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置别名，方便引用

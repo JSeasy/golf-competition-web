@@ -101,14 +101,14 @@ const AddEditUser=({ isUserVisible,id, title,  handleUpdateVisible }: TProps)=>{
           </Form.Item>
           <Form.Item label="关联赛事" name="leagueId"  rules={[{ required: true, message: '请选择赛事' }]}>
             <Select
-                style={{ width: 120 }}
+                style={{ width: 392 }}
                 // onChange={handleChange}
                 options={userStore.matchList}
               />
           </Form.Item>
           <Form.Item label="角色" name="role"  rules={[{ required: true, message: '请选择角色' }]}>
             <Select
-                style={{ width: 120 }}
+                style={{ width: 392 }}
                 // onChange={handleChange}
                 options={[
                   { value: 1, label: '管理员' },
