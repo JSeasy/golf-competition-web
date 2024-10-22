@@ -51,6 +51,10 @@ export const rootRouter=[
   },
   ...routerArray,
   {
+    path:"/rank/:leagueId",
+    element:lazyLoad(React.lazy(()=>import('@/views/Rank/index'))),
+  },
+  {
     path:"/statistics",
     element:lazyLoad(React.lazy(()=>import('@/views/Statistics/index'))),
   },

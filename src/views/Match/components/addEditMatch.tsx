@@ -1,4 +1,4 @@
-import { DatePicker, Form, Input, message, Modal, Select } from "antd"
+import { DatePicker, Form, Input, message, Modal, Radio, RadioChangeEvent, Select } from "antd"
 import second from 'first'
 import { GetMatchIdListApi, PostAddMatchListApi, PostUpdateMatchApi,GetMatchTypeApi } from "../common/services"
 import { useEffect, useState } from 'react';
@@ -18,6 +18,9 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
   useEffect(()=>{
     proMatchForm.resetFields()
     getMatchTypeList()
+    proMatchForm.setFieldsValue({
+      switchSatellite:0
+    })
     if(id){
       initFormData()
     }
@@ -28,7 +31,12 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
     try{
       const { status, data } = await GetMatchTypeApi({type:2})
       if(status===200){
-        setMatchTypeList(handleLabel(data))
+        console.log(handleLabel(data),'handleLabel(data)')
+        let arr=handleLabel(data)
+        // arr.unshift({label: '取消选择', value: ''})
+        // console.log(arr)
+
+        setMatchTypeList(arr)
       }
     } catch (error) {
       console.log(error)
@@ -56,7 +64,7 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
         ...data,
         startDate: dayjs(data.startDate, "YYYY-MM-DD HH:mm:ss"),
         endDate: data.endDate?dayjs(data.endDate, "YYYY-MM-DD HH:mm:ss"):"",
-        regDeadline: data.regDeadline?dayjs(data.regDeadline, "YYYY-MM-DD HH:mm:ss"):"",
+        // regDeadline: data.regDeadline?dayjs(data.regDeadline, "YYYY-MM-DD HH:mm:ss"):"",
       })
     } catch (error) {
       console.log(error)
@@ -67,9 +75,9 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
     const handleMatchOk=async(value:any)=>{
       let startDate=value.startDate.format('YYYY-MM-DD HH:mm:ss');
       let endDate=value.endDate?value.endDate.format('YYYY-MM-DD HH:mm:ss'):null;
-      let regDeadline=value.regDeadline?value.regDeadline.format('YYYY-MM-DD HH:mm:ss'):null;
+      // let regDeadline=value.regDeadline?value.regDeadline.format('YYYY-MM-DD HH:mm:ss'):null;
       try {
-        const { status } =id ? await PostUpdateMatchApi({ ...value,id, startDate,endDate ,regDeadline}) : await PostAddMatchListApi({ ...value, startDate,endDate ,regDeadline})
+        const { status } =id ? await PostUpdateMatchApi({ ...value,id, startDate,endDate }) : await PostAddMatchListApi({ ...value, startDate,endDate})
         if (status !== 200) {
           message.error('操作失败')
           return
@@ -87,6 +95,8 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
     const handleCancel=()=>{
       handleUpdateVisible(false,'')
     }
+    
+
 
   return (
     <>
@@ -119,14 +129,20 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
           <Form.Item label="地点" name="location"  rules={[{ required: true, message: '请输入赛事地点' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="比赛类型" name="type">
+          {/* <Form.Item label="比赛类型" name="type">
             <Select
               style={{ width: 375 }}
               // onChange={handleChange}
               options={matchTypeList}
             />
+          </Form.Item> */}
+          <Form.Item name="switchSatellite"  label="选择定位方式">
+            <Radio.Group value={1}>
+              <Radio value={1}>卡定位</Radio>
+              <Radio value={0}>地图定位</Radio>
+            </Radio.Group>
           </Form.Item>
-          <Form.Item label="报名截止日期" name="regDeadline">
+          {/* <Form.Item label="报名截止日期" name="regDeadline">
           <DatePicker
               showTime
               format="YYYY-MM-DD HH:mm:ss"
@@ -136,7 +152,7 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
               }}
               // onOk={onOk}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="开始时间" name="startDate" rules={[{ required: true, message: '请选择开始时间' }]}>
             <DatePicker
               showTime
@@ -167,9 +183,9 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
           <Form.Item label="赞助商" name="sponsor">
             <Input />
           </Form.Item> */}
-          {/* <Form.Item label="比赛轮次" name="round">
+          <Form.Item label="比赛轮次" name="round">
             <Input />
-          </Form.Item> */}
+          </Form.Item>
           <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>

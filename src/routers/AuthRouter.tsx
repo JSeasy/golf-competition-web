@@ -7,11 +7,12 @@ import { Navigate, useLocation } from 'react-router-dom';
 const AuthRouter=(props:{children:JSX.Element})=>{
   const userStore = useAppSelector(state => state.user)
   const {pathname}=useLocation()
+  console.log(pathname)
 
   // 判断是否有token
   const token=store.getState().user.token
   // 如果没有token,跳转登录页
-  if(pathname==='/statistics' || pathname==='/dataStatistics'){
+  if(pathname==='/statistics' || pathname==='/dataStatistics' || pathname.includes('/rank/')){
 
   }else{
     if(!token){
@@ -32,7 +33,7 @@ console.log(pathname,'pathnamepathnamepathname')
   // 获取权限路由
   const dynmaicRouter= userStore.authRouter
 
-  const staticRoute=['/hole','/loading','/statistics','/dataStatistics','/403','404']
+  const staticRoute=['/hole','/loading','/statistics','/dataStatistics','/rank','/403','404']
   const routerList=[...dynmaicRouter,...staticRoute]
   console.log(routerList,'----',pathname)
   // if(!routerList.includes(pathname)){

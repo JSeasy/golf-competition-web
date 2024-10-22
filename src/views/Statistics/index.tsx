@@ -1,10 +1,11 @@
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { Button, message, Select } from "antd";
 import styled from "styled-components";
-import { GetScheduleList } from "./common/services";
+import { GetMatchListApi, GetScheduleList } from "./common/services";
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './index.css'
+import { getMatchList } from '@/store/match';
 const Statistics = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -14,12 +15,29 @@ const Statistics = () => {
   const [scheduleList,setScheduleList]=useState([])
   const [selectedLeague,setSelectedLeague]=useState<number>()
   const [selectedSchedule,setSelectedSchedule]=useState<number>()
+  const [matchList,setMatchList]=useState([])
   useEffect(()=>{
+    handleGetMatchList()
     if(leagueId && scheduleId){
       handleSelectLeague(Number(leagueId))
       setSelectedSchedule(Number(scheduleId))
     }
   },[])
+
+  const handleGetMatchList = async () => {
+    try {
+
+      const { data ,status} = await GetMatchListApi({
+        pageNum:1,// 当前页码，从1开始 
+        pageSize:2000, // 每页显示记录数
+      });
+      if(status===200){
+        setMatchList(handleLabel(data.list));
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
  
 
   const handleLabel = (payload: any) => {
@@ -69,7 +87,7 @@ const Statistics = () => {
             <span style={{marginRight:'30px'}}>请选择赛事</span>
             <Select
               style={{ width: 400,height:40, marginBottom: "60px" }}
-              options={userStore.matchList}
+              options={matchList}
               onChange={handleSelectLeague}
               value={selectedLeague}
             />

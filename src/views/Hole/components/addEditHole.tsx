@@ -92,9 +92,30 @@ const AddEditHole=({ isHoleVisible,id,leagueId,scheduleId ,title, courtList,cour
           <Form.Item label="标准杆" name="par" rules={[{ required: true, message: '请输入标准杆' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="标准码数" name="teeToGreenDistance">
+          <Form.Item label="红发球台" name="redDistance">
             <Input />
           </Form.Item>
+          <Form.Item label="绿发球台" name="greenDistance">
+            <Input />
+          </Form.Item>
+          <Form.Item label="蓝发球台" name="blueDistance">
+            <Input />
+          </Form.Item>
+          <Form.Item label="白发球台" name="whiteDistance">
+            <Input />
+          </Form.Item>
+          <Form.Item label="黄发球台" name="yellowDistance">
+            <Input />
+          </Form.Item>
+          <Form.Item label="金发球台" name="goldDistance">
+            <Input />
+          </Form.Item>
+          <Form.Item label="黑发球台" name="blackDistance">
+            <Input />
+          </Form.Item>
+          {/* <Form.Item label="标准码数" name="teeToGreenDistance">
+            <Input />
+          </Form.Item> */}
           {/* <Form.Item label="球场" name="courseId">
             <Select
               style={{ width: 120 }}

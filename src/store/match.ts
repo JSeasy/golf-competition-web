@@ -18,7 +18,7 @@ const initialState: State = {
 export const getMatchList = createAsyncThunk('match', async () => {
   const { data } = await GetMatchListApi({
     pageNum: 1,// 当前页码，从1开始 
-    pageSize: 100, // 每页显示记录数
+    pageSize: 2000, // 每页显示记录数
   });
   console.log(data,'datadatadatadata')
   return data.list
@@ -32,6 +32,9 @@ export const getPersonnelList = createAsyncThunk('personnel', async () => {
   });
   return data.list
 })
+
+
+
 
 
 const handleLabel = (payload: any) => {

@@ -1,0 +1,19 @@
+
+
+body{
+  background:#fff;
+  color:#333;
+  /* padding:30px; */
+}
+#root{
+  height: 100%;
+  /* padding:30px; */
+  /* box-sizing: border-box; */
+}
+.container .ant-layout .ant-layout-content{
+  overflow:visible important;
+}
+.ant-list-items{
+  height:660px;
+  overflow:auto;
+}

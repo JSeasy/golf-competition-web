@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 192.168.3.9",
+    "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build",
     "test": "vite build --mode test",
     "build:prod": "tsc && vite build --production",

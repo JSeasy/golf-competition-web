@@ -281,13 +281,13 @@ const AddEditPersonnel = ({
           <Form.Item label="省份" name="province">
             <Input />
           </Form.Item>
-          <Form.Item label="联系方式" name="phone" rules={[
+          {/* <Form.Item label="联系方式" name="phone" rules={[
             {
               validator: validatePhoneNumber,
             },
           ]}>
             <Input />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item
             label="关联赛事"
             name="leagueId"

@@ -20,5 +20,12 @@ import { TAccountList, TScheduleList } from './typing'
    export const GetScheduleList = (params: {id:number}): Promise<any> => {
     return Get('/schedule/selectByLeagueId', { params })
   }
+
+  /**
+ * @description 获取赛事列表数据
+ */
+    export const GetMatchListApi = (params: TAccountList): Promise<any> =>{
+      return Get('/league/pageSelect', { params })
+    }
   
   

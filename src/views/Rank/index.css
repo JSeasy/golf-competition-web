@@ -1,0 +1,14 @@
+
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-cell, :where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-thead>tr>th, :where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-tbody>tr>th, :where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-tbody>tr>td, :where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper tfoot>tr>th, :where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper tfoot>tr>td{
+  padding:16px 8px;
+}
+th{
+border-bottom:2px solid #000 !important;
+color:#727272 !important;
+}
+:where(.css-dev-only-do-not-override-m4timi).ant-btn-primary{
+  /* background:#3F8263 !important; */
+}
+:where(.css-dev-only-do-not-override-m4timi).ant-tabs {
+  margin-top: 14px;
+}

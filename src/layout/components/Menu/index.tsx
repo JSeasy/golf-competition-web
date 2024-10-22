@@ -76,6 +76,14 @@ const LayoutMenu = () => {
           path: "/user",
           label: "用户管理",
         },
+        {
+          path: "/statisticalModification",
+          label: "赛程击打杆数修改",
+        },
+        {
+          path: "/seasonModification",
+          label: "赛程赛季统计数据修改",
+        },
 
       ];
       setMenuList(deepLooFloat(data));

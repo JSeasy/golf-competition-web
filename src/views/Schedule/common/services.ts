@@ -92,6 +92,14 @@ import { TAccountList, TScheduleList } from './typing'
     return Post('/schedule/add', { params })
   }
 
+    /**
+ * @description 复用赛程数据
+ */
+     export const PostCupyScheduleListApi = (params: any): Promise<any> => {
+      return Post('/golfHole/reuseHole', { params })
+    }
+  
+
   /**
  * @description 查询赛程数据
  */
@@ -136,4 +144,10 @@ export const DeleteScheduleListApi = (params:number[]): Promise<any> => {
       return Get('/golfCourse/selectByLeagueId', { params })
     }
 
-  
+
+ /**
+ * @description 根据赛事查赛程
+ */
+   export const GetScheduleAsMatchListApi = (params: {id:number}): Promise<any> =>{
+      return Get('/schedule/selectByLeagueId', { params })
+    }

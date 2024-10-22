@@ -30,11 +30,11 @@ const Court = () => {
       dataIndex: 'name',
       key: 'name',
     },
-    {
-      title: '地址',
-      dataIndex: 'address',
-      key: 'address',
-    },
+    // {
+    //   title: '地址',
+    //   dataIndex: 'address',
+    //   key: 'address',
+    // },
     {
       title: '总标准杆数',
       dataIndex: 'par',

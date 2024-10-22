@@ -73,11 +73,11 @@ const Personnel = () => {
     //   key: "birth",
     //   dataIndex: "birth",
     // },
-    {
-      title: "联系方式",
-      key: "phone",
-      dataIndex: "phone",
-    },
+    // {
+    //   title: "联系方式",
+    //   key: "phone",
+    //   dataIndex: "phone",
+    // },
     {
       title: "所属俱乐部",
       key: "club",

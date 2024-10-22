@@ -61,11 +61,11 @@ const Hole = () => {
       key: "par",
     },
     
-    {
-      title: "标准码数",
-      dataIndex: "teeToGreenDistance",
-      key: "teeToGreenDistance",
-    },
+    // {
+    //   title: "标准码数",
+    //   dataIndex: "teeToGreenDistance",
+    //   key: "teeToGreenDistance",
+    // },
 
     {
       title: "难度等级",
@@ -94,10 +94,45 @@ const Hole = () => {
       key: "courseName",
     },
 
+    // {
+    //   title: "发球位置",
+    //   key: "teePosition",
+    //   dataIndex: "teePosition",
+    // },
     {
-      title: "发球位置",
-      key: "teePosition",
-      dataIndex: "teePosition",
+      title: "红发球台",
+      dataIndex: "redDistance",
+      key: "redDistance",
+    },
+    {
+      title: "绿发球台",
+      dataIndex: "greenDistance",
+      key: "greenDistance",
+    },
+    {
+      title: "蓝发球台",
+      dataIndex: "blueDistance",
+      key: "blueDistance",
+    },
+    {
+      title: "白发球台",
+      dataIndex: "whiteDistance",
+      key: "whiteDistance",
+    },
+    {
+      title: "黄发球台",
+      dataIndex: "yellowDistance",
+      key: "yellowDistance",
+    },
+    {
+      title: "金发球台",
+      dataIndex: "goldDistance",
+      key: "goldDistance",
+    },
+    {
+      title: "黑发球台",
+      dataIndex: "blackDistance",
+      key: "blackDistance",
     },
     {
       title: "洞杯位置",

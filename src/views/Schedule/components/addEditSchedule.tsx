@@ -18,14 +18,18 @@ import { MinusCircleOutlined, PlusOutlined } from "@ant-design/icons";
 import {
   GetByLeagueIdGroupApi,
   GetByLeagueIdPlayerApi,
+  GetScheduleAsMatchListApi,
   GetScheduleIdListApi,
   GetSelectByLeagueIdApi,
   PostAddScheduleListApi,
+  PostCupyScheduleListApi,
   PostUpdateScheduleApi,
 } from "../common/services";
 import { ignore } from "antd/lib/theme/useToken";
 import type { NotificationArgsProps } from 'antd';
 import * as React from "react";
+import { cpuUsage } from "process";
+import Schedule from './../index';
 
 type NotificationPlacement = NotificationArgsProps['placement'];
 
@@ -50,7 +54,9 @@ const AddEditSchedule = ({
   const [alphabetic, setAlphabetic] = useState<any>([]); // 记录已选人员
   const [isDisabled, setIsDisabled] = useState(false);
   const [courtList, setCourtList] = useState([]);
+  const [scheduleId1,setScheduleId1]= useState<any>(null);
   const [leagueId, setLeagueId] = useState<any>();
+  const [scheduleList, setScheduleList] = useState([]);
   const [api, contextHolder] = notification.useNotification();
   const [modalWidth, setModalWidth] = useState(600);
   const dispatch = useAppDispatch();
@@ -96,7 +102,7 @@ const AddEditSchedule = ({
       : { gfSchedule: { ...value, startTime, endTime }, group };
     delete obj.gfSchedule.group;
     try {
-      const { status } = id
+      const { status,data } = id
         ? await PostUpdateScheduleApi({ ...obj })
         : await PostAddScheduleListApi({ ...obj });
       if (status !== 200) {
@@ -106,6 +112,11 @@ const AddEditSchedule = ({
       if(id){
         message.success("编辑成功")
       }else{
+        let scheduleId2=data
+        if(scheduleId1){
+          handleCupy(scheduleId2)
+        }
+
         message.success("创建成功")
         openNotification('top');
       }
@@ -116,6 +127,10 @@ const AddEditSchedule = ({
       console.log(error);
     }
   };
+
+  const handleCupy=async(scheduleId2:any)=>{
+    let {status}=await PostCupyScheduleListApi({scheduleId1:scheduleId1,scheduleId2:scheduleId2})
+  }
 
   const openNotification = (placement: NotificationPlacement) => {
     api.info({
@@ -130,6 +145,7 @@ const AddEditSchedule = ({
   };
 
   const handleSelectLeague = async (value: number, info) => {
+    setScheduleId1(null)
     const groupRes = await GetByLeagueIdGroupApi({
       pageSize: 100,
       pageNum: 1,
@@ -205,6 +221,13 @@ const AddEditSchedule = ({
         })),
       });
     }
+
+    const {data,status}=await GetScheduleAsMatchListApi({id:value})
+    if(status===200){
+      let arr=handleLabel(data)
+      arr.unshift({label: '取消选择', value: ''})
+      setScheduleList(arr)
+    }
   };
 
   const handleLabel = (payload: any) => {
@@ -245,6 +268,13 @@ const AddEditSchedule = ({
       setCourtList(handleLabel(data));
     }
   };
+
+    // 选择要复用的赛程
+    const handleSelectSchedule=(value:any)=>{
+      setScheduleId1(value)
+      console.log(value)
+    }
+  
 
 
   const contextValue = useMemo(() => ({ name: 'Ant Design' }), []);
@@ -347,6 +377,13 @@ const AddEditSchedule = ({
                     { value: "1", label: "进行中" },
                     { value: "2", label: "已结束" },
                   ]}
+                />
+              </Form.Item>
+              <Form.Item label="复用赛程" name="scheduleId1">
+                <Select
+                  style={{ width: 120 }}
+                  onChange={handleSelectSchedule}
+                  options={scheduleList}
                 />
               </Form.Item>
             </div>

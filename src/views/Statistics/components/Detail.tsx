@@ -1,8 +1,9 @@
-import { Button } from "antd";
+import { Button, Carousel } from "antd";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GetShowBoarApi } from "../common/services";
 import "./Statistics.css";
+
 
 const DataStatistics = () => {
   const navigate = useNavigate();
@@ -12,6 +13,68 @@ const DataStatistics = () => {
   const [pageNum, setPageNum] = useState(1);
   const [tatalPage, setTatalPage] = useState(1);
   const { leagueId, scheduleId } = location.state || {};
+  let advertisingData=[
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+    {
+      text:'安踏体育',
+      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+    },
+  ]
 
   useEffect(() => {
     if (!leagueId || !scheduleId) {
@@ -20,7 +83,7 @@ const DataStatistics = () => {
     handleGetDataList();
     const timeIntervalId = setInterval(() => {
       handleGetDataList();
-    }, 2000);
+    }, 13000);
     // 动画闪烁
     const colors = ["#5ad692", "#C7EBD1"];
     let index = 0;
@@ -36,12 +99,16 @@ const DataStatistics = () => {
 
   useEffect(() => {
     const timePaging = setInterval(() => {
+      const screenHeight = window.innerHeight-530;
+      console.log(window.innerHeight)
+      const rowsToShow = Math.floor(screenHeight / 40);
       let page = pageNum + 1;
-      if (page > Math.ceil(tatalPage / 15)) {
+      console.log(page,tatalPage,rowsToShow,Math.ceil(tatalPage / rowsToShow))
+      if (page > Math.ceil(tatalPage / rowsToShow)) {
         page = 1;
       }
       setPageNum(page);
-    }, 15000);
+    }, 20000);
     return () => {
       clearInterval(timePaging);
     };
@@ -49,11 +116,14 @@ const DataStatistics = () => {
 
   const handleGetDataList = async () => {
     try {
+      const screenHeight = window.innerHeight-530;
+      console.log(screenHeight)
+      const rowsToShow = Math.floor(screenHeight / 40);
       const { status, data } = await GetShowBoarApi({
         leagueId: leagueId,
         scheduleId: scheduleId,
         pageNum: pageNum,
-        pageSize: 15,
+        pageSize: rowsToShow,
       });
       if (status === 200) {
         data["list"] = data.pageInfo.list;
@@ -94,6 +164,16 @@ const DataStatistics = () => {
   };
 
   let currentGroupIndex = -1;
+
+  const chunkArray = (array, size) => {
+    const result = [];
+    for (let i = 0; i < array.length; i += size) {
+      result.push(array.slice(i, i + size));
+    }
+    return result;
+  };
+
+  const groupedAdvertisingData = chunkArray(advertisingData, 10);
   return (
     <>
       <div style={{ padding: "20px", boxSizing: "border-box" }}>
@@ -322,6 +402,28 @@ const DataStatistics = () => {
           </div>
         </div>
       </div>
+      <div style={{position:'fixed',left:'0',bottom:'0',width:'100%',height:'150px',background:'#f1f5f5',paddingTop:'10px'}}>
+      <Carousel autoplay autoplaySpeed={10000}>
+        {groupedAdvertisingData.map((group, index) => (
+          <div>
+ <div key={index} style={{ display: "flex", justifyContent: "center" }}>
+            {group.map((ad, adIndex) => (
+              <div key={adIndex} style={{ textAlign: "center" ,margin:'0 10px'}}>
+                <img
+                  src={ad.src}
+                  alt={ad.text}
+                  style={{ width: "150px", height: "95px" }}
+                />
+                <p style={{color:'#526377'}}>{ad.text}</p>
+              </div>
+            ))}
+          </div>
+          </div>
+         
+        ))}
+      </Carousel>
+      </div>
+
     </>
   );
 };

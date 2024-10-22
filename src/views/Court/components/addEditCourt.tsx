@@ -95,9 +95,9 @@ const AddEditCourt=({ isCourtVisible,id, title,  handleUpdateVisible }: TProps)=
           <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入球场名称' }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="地址" name="address"  rules={[{ required: true, message: '请输入球场地址' }]}>
+          {/* <Form.Item label="地址" name="address"  rules={[{ required: true, message: '请输入球场地址' }]}>
             <Input />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item
             label="关联赛事"
             name="leagueId"

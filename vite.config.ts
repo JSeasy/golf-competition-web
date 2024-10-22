@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(), // React 插件
     ],
-    // base: '/dist/',
+     base: '/dist/',
+    // base: '',
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置别名，方便引用
@@ -38,7 +39,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      outDir: 'dist', // 打包输出目录
+      // outDir: 'dist', // 打包输出目录
       minify: 'esbuild', // 使用 esbuild 进行代码压缩
       rollupOptions: {
         output: {
