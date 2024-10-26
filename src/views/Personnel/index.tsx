@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button, message, Modal, Popconfirm, Select, Space, Table, Upload, UploadProps } from "antd";
 import AddEditPersonnel from "./components/addEditPersonnel";
 import { DeletePersonnelListApi, GetPersonnelListApi,  GetPersonnelByLeagueIdApi, GetDownloadTemplate } from "./common/services";
@@ -15,6 +15,7 @@ const Personnel = () => {
   const [currentId, setCurrentId] = useState<number>(NaN)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [leagueId, setLeagueId] = useState();
+  const matchIdRef = useRef();
   const [fileList, setFileList] = useState();
   const [pagination, setPagination] = useState({
     current: 1,
@@ -46,7 +47,7 @@ const Personnel = () => {
       title: "性别",
       dataIndex: "gender",
       key: "gender",
-      render: (gender) => (gender === '1' ? "男" : gender === '2' ? "女" : ""),
+      render: (gender) => (gender === '1' ? "男" : gender === '0' ? "女" : ""),
     },
     {
       title: "年龄",
@@ -148,6 +149,11 @@ const Personnel = () => {
   // 获取球员数据
   const handleGetPersonnelList = async (pageNum:number,pageSize:number) => {
     try {
+      
+      if(matchIdRef.current){
+        handleMatchChange(matchIdRef.current)
+        return
+      }
       setLoading(true);
       const { data } = await GetPersonnelListApi({
         pageNum,// 当前页码，从1开始 
@@ -296,6 +302,7 @@ const Personnel = () => {
 
 
   const handleMatchChange=async(value:any)=>{
+    matchIdRef.current = value;
     try{
       setLoading(true);
       const {data,status}= await GetPersonnelByLeagueIdApi({

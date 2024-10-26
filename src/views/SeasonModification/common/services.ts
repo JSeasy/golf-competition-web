@@ -123,6 +123,13 @@ import { TAccountList, TStatisticalModifyList } from './typing'
       }
 
 
+        /**
+ * @description 根据赛事查分组
+ */
+    export const GetByLeagueIdGroupApi = (params:{pageSize:number,pageNum:number,leagueId:number} ): Promise<any> => {
+      return Get('/group/pageSelectByLeagueId', { params })
+    }
+
 
 
 

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Input, InputNumber, message, Popconfirm, Select, Space, Table } from "antd";
-import {  GetScheduleAsMatchListApi, GetStatisticalModifyListApi, UpdateStatisticalModifyListApi } from "./common/services";
+import {  GetByLeagueIdGroupApi, GetScheduleAsMatchListApi, GetStatisticalModifyListApi, UpdateStatisticalModifyListApi } from "./common/services";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { getMatchList } from "@/store/match";
+import { type } from './../../utils/request';
 
 const SeasonModification = () => {
   const dispatch = useAppDispatch()
@@ -14,8 +15,12 @@ const SeasonModification = () => {
   const inputRefs:any = useRef({}); // 用来存储所有 Input 的 ref
   const [scheduleList, setScheduleList] = useState([]);
   const [leagueId, setLeagueId] = useState<number>();
-  const [scheduleId, setScheduleId] = useState<number>();
+  const [scheduleId, setScheduleId] = useState<any>(null);
+  const [groupId, setGroupId] = useState<any>();
+  const groupIdRef = useRef();
+  const [groupList,setGroupList]=useState([]);
   const [dataSource, setDataSource] = useState([]);
+  const [originalDataSource,setRriginalDataSource] = useState([]);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [columnsList,setColumnsList]=useState<any>([]);
   const [pagination, setPagination] = useState({
@@ -201,6 +206,7 @@ const SeasonModification = () => {
         handleScheduleChange(obj.holeDataList[0].scheduleId)
       }else{
         handleScheduleChange(obj.holeDataList[0].scheduleId)
+        
       }
 
     } catch (error) {
@@ -261,6 +267,15 @@ const SeasonModification = () => {
         setScheduleList(handleLabel(data))
         setLeagueId(value)
       }
+
+      const group = await GetByLeagueIdGroupApi({
+        pageSize: 100,
+        pageNum: 1,
+        leagueId: value,
+      });
+      if(group.status===200){
+        setGroupList(handleLabel(group.data.list))
+      }
     }catch(error){
       console.log(error)
     }
@@ -280,6 +295,7 @@ const SeasonModification = () => {
         if(status===200){ 
           setColumnsList([])
           setDataSource([])
+          setRriginalDataSource([])
           let dataList:any=[]      
           if(data?.length){
             // let leagueScoreArr=[]
@@ -420,7 +436,7 @@ const SeasonModification = () => {
               let holeScore:any={}
               let leagueScoreList:any={}
               item.holeDataList.forEach((i:any) => {
-                console.log(i)
+                // console.log(i)
                 leagueScoreList[`${i.holeNumber}`] = i.strokes?`${i.strokes}`:''
               });
               item.leagueScore.forEach((y:any) => {
@@ -439,9 +455,18 @@ const SeasonModification = () => {
                 scheduleId:item.scheduleId,
                 isUpdate:false,
                 isProhibited:false,
+                groupId:item.groupId
               })
             })
             console.log(dataList)
+            
+            setRriginalDataSource(dataList)
+            if(groupIdRef.current){
+              let newData:any = dataList.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current));
+              setDataSource(newData)
+              return
+            }
+
             setDataSource(dataList)
             
           }
@@ -468,6 +493,31 @@ const SeasonModification = () => {
     console.log(holeNumber,inputValue)
   }
 
+    //选择组
+    const handleGroupChange=async (value:number)=>{
+      if(!value){
+        return 
+      }
+      groupIdRef.current = value;
+      setGroupId(value)
+      // console.log(value,dataSource)
+      if(!dataSource.length){
+        message.error('请先选择赛事赛程！')
+      }
+      let newData:any = originalDataSource.filter((item: any) => Number(item.groupId) === Number(value));
+      console.log(newData)
+      setDataSource(newData)
+
+    }
+    // 刷新数据
+    const handleRefreshData=()=>{
+      if(!scheduleId){
+        message.error('请先选择赛程！')
+        return
+      }
+      handleScheduleChange(scheduleId)
+    }
+
   
   return (
     <>
@@ -485,6 +535,15 @@ const SeasonModification = () => {
           onChange={handleScheduleChange}
           options={scheduleList}
         />
+
+        <text>组</text>
+        <Select
+          style={{ width: 392 }}
+          onChange={handleGroupChange}
+          options={groupList}
+        />
+
+        <Button type="primary"  onClick={handleRefreshData}>刷新数据</Button>
       </Space>
       
 
@@ -504,7 +563,7 @@ const SeasonModification = () => {
         columns={columnsList.length?columnsList:columns}
         scroll={{ y: 500 }} // 设置纵向滚动高度
         dataSource={dataSource}
-        rowKey={(record) => record.id}
+        // rowKey={(record) => record.id}
         pagination={pagination}
         loading={loading}
       /> 

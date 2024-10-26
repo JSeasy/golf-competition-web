@@ -2,9 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Layout, List, message, Select, Space, Table, Input, Button } from 'antd';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { getMatchList } from '@/store/match';
-import { GetScheduleAsMatchListApi, GetStatisticalSeasonListApi, savePlayerDataApi } from './common/services';
+import { GetByLeagueIdGroupApi, GetScheduleAsMatchListApi, GetStatisticalSeasonListApi, savePlayerDataApi } from './common/services';
 import { autoBatchEnhancer } from '@reduxjs/toolkit';
 import "./index.css";
+import { getgroups } from 'node:process';
 
 const { Header, Content, Sider } = Layout;
 
@@ -19,8 +20,12 @@ const SeasonModification = () => {
   const [leagueId, setLeagueId] = useState<number>();
   const [schedule,setSchedule]=useState<number>();
   const playerIdRef = useRef<number | null>(null); // 创建一个ref来保存playerId
+  const groupIdRef = useRef<number | null>(null);
+  const scheduleRef = useRef<number | null>(null);
   const [scheduleList, setScheduleList] = useState([]);
+  const [groupList, setGroupList] = useState([]);
   const [playerData, setPlayerData] = useState([]);
+  const [originalDataSource,setOriginalDataSource] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState<any>(null); // 当前选中的玩家
   const [isEditing, setIsEditing] = useState(false); // 控制编辑状态
   const [leagueData, setLeagueData] = useState<any>({}); // 外层赛事数据
@@ -75,6 +80,14 @@ const SeasonModification = () => {
         setScheduleList(handleLabel(data));
         setLeagueId(value);
       }
+      const group = await GetByLeagueIdGroupApi({
+        pageSize: 100,
+        pageNum: 1,
+        leagueId: value,
+      });
+      if(group.status===200){
+        setGroupList(handleLabel(group.data.list))
+      }
     } catch (error) {
       console.log(error);
     }
@@ -93,7 +106,9 @@ const SeasonModification = () => {
 
   // 选择赛程
   const handleScheduleChange = async (value: number) => {
+    scheduleRef.current=value
     setPlayerData([])
+    setOriginalDataSource([])
     setSelectedPlayer(null)
     setLeagueData({
       // todayScore: '',
@@ -121,31 +136,16 @@ const SeasonModification = () => {
       });
       setSchedule(value)
       if (status === 200) {
-        setPlayerData(data);
-        if(data.length){
-          const selected = data[0]
+        setOriginalDataSource(data)
+        let data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
+        setPlayerData(data1)
+        if(data1.length){
+          const selected = data1[0]
           console.log(selected)
 
           setSelectedPlayer(selected);
-          // 同时初始化外层数据
-          // setLeagueData({
-          //   todayScore: selected.todayScore,
-          //   totalScore: selected.totalScore,
-          //   totalStrokes: selected.totalStrokes,
-          //   fairwayHit: selected.fairwayHit,
-          //   fairwayHitPer: selected.fairwayHitPer,
-          //   greensHit: selected.greensHit,
-          //   greensInPer: selected.greensInPer,
-          //   fairAccurate: selected.fairAccurate,
-          //   parNum: selected.parNum,
-          //   putts: selected.putts,
-          //   birdies: selected.birdies,
-          //   eagles: selected.eagles,
-          //   bogeys: selected.bogeys
-          // });
           setLeagueData(selected);
           playerIdRef.current = selected.playerId
-          // getPlayerDetails()
         }
         
       }
@@ -161,14 +161,12 @@ const SeasonModification = () => {
     }
     setIsEditing(false);
     playerIdRef.current = playerId; // 将playerId保存到ref中
-    console.log(playerId,'playerIdplayerId')
     let selected:any={}
     if(data){
       selected= data.find((player: any) => player.playerId === playerId);
     }else{
       selected= playerData.find((player: any) => player.playerId === playerId);
     }
-console.log(selected,'selectedselectedselected')
     setSelectedPlayer(selected);
     // 同时初始化外层数据
     // setLeagueData({
@@ -263,7 +261,7 @@ console.log(selected,'selectedselectedselected')
         marker2:'fairwayHitPer'
       },
       {
-        label: '上果岭次数',
+        label: '标准杆上果岭',
         leagueValue: leagueData.greensHit,
         scheduleValue: selectedPlayer.leagueStatistics.greensInRegulation,
         marker1:'greensHit',
@@ -350,11 +348,13 @@ console.log(selected,'selectedselectedselected')
         scheduleId: schedule,
       });
       if (status === 200) {
-        setPlayerData(data);
+         let data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
+        setPlayerData(data1)
+        setOriginalDataSource(data1)
         setIsEditing(false);
         message.success('保存成功');
         let playerId=playerIdRef.current
-        handlePlayerClick(playerId,data)
+        handlePlayerClick(playerId,data1)
 
       }
      }
@@ -382,11 +382,13 @@ console.log(selected,'selectedselectedselected')
         scheduleId: schedule,
       });
       if (status === 200) {
-        setPlayerData(data);
+        let data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
+        setPlayerData(data1)
+        setOriginalDataSource(data1)
         setIsEditing(false);
         // message.success('保存成功');
         let playerId=playerIdRef.current
-        handlePlayerClick(playerId,data)
+        handlePlayerClick(playerId,data1)
   
       }
     }catch(err){
@@ -394,6 +396,36 @@ console.log(selected,'selectedselectedselected')
     }
 
   }
+
+   //选择组
+   const handleGroupChange=async (value:number)=>{
+    console.log(scheduleRef.current)
+    if(!scheduleRef.current){
+      message.error('请先选择赛程！')
+      return 
+    }  
+    groupIdRef.current = value;
+    // if(!playerData.length){
+    //   message.error('请先选择赛事赛程！')
+    // }
+    handleScheduleChange(scheduleRef.current)
+    // let newData:any = originalDataSource.filter((item: any) => Number(item.groupId) === Number(value));
+    // console.log(newData)
+    // setPlayerData(newData)
+  }
+
+      // 刷新数据
+      const handleRefreshData=()=>{
+        if(!scheduleRef.current){
+          message.error('请先选择赛程！')
+          return
+        }
+        handleScheduleChange(scheduleRef.current)
+      }
+  
+
+
+
 
   return (
     <Layout style={{ height: '100%',overflow:'hidden' }}>
@@ -413,8 +445,19 @@ console.log(selected,'selectedselectedselected')
             options={scheduleList}
             placeholder="请选择赛程"
           />
+            <span>组</span>
+        <Select
+          style={{ width: 392 }}
+          onChange={handleGroupChange}
+          options={groupList}
+        />
+          
+          
+
           <Button onClick={toggleEditMode}>{isEditing ? '保存' : '编辑'}</Button>
           {isEditing?<Button onClick={onCancel}>取消</Button>:''}
+
+          <Button  type="primary"  style={{marginLeft:'50px'}} onClick={handleRefreshData}>刷新数据</Button>
         </Space>
       </Header>
 
