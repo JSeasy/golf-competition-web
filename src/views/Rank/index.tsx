@@ -62,16 +62,6 @@ const Statistics = () => {
     };
   }, []);
 
-  // useEffect(() => {
-  //   // 当 scheduleId 改变时，清除定时器并设置新定时器
-  //   if (intervalIdRef.current) {
-  //     clearInterval(intervalIdRef.current);
-  //   }
-  //   if (scheduleId) {
-  //     handleGetRankList(scheduleId);
-  //   }
-  // }, [scheduleId]);
-
   const handleGetScheduleList = async () => {
     try {
       setScheduleId(null);
@@ -221,16 +211,6 @@ const Statistics = () => {
     <>
       <Warp>
         <div style={{ height: '45px', display: 'flex',justifyContent: 'space-between',color:'#333', alignItems: 'center',padding:'0 20px',lineHeight: '45px', background:'#EEEEEE'}}>
-          {/* {scheduleList.map((item, index) => (
-            <Button
-              style={{ marginRight: '10px' }}
-              key={index}
-              onClick={() => handleSelectSchedule(item.id)}
-              type={item.id === scheduleId ? 'primary' : ''}
-            >
-              {item.name}
-            </Button>
-          ))} */}
 
 <Tabs
     onChange={handleSelectSchedule}
@@ -244,18 +224,6 @@ const Statistics = () => {
       };
     })}
   />
-  {/* <Tabs
-  style={{float:'right',marginLeft:'40px'}}
-    onChange={handlePlayingTime}
-    type="card"
-    items={[1].map((item:any, i) => {
-      // const id = item.id;
-      return {
-        label: `${'出场时间'}`,
-        key: item,
-      };
-    })}
-  /> */}
 
 
             <div style={{ float: 'right',background: '#fff',height: '38px',color:'rgb(71 109 255)',padding:'0 5px',borderRadius:'5px',fontWeight: 'bold', }} onClick={() => handlePlayingTime()}>出场时间</div>

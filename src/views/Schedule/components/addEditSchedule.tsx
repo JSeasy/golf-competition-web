@@ -94,9 +94,20 @@ const AddEditSchedule = ({
   const handleScheduleOk = async (value: any) => {
     let startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
     let endTime = value.endTime?value.endTime.format("YYYY-MM-DD HH:mm:ss"):null;
-    let group = value.group.map((item: any) => {
+    let group1 = value.group.map((item: any) => {
+      console.log(item,'itemitemitem')
       return { groupId: item.groupId, playerIds: item.playerIds };
     });
+    let orderNum = 1;
+    
+    const group = group1.map(group => ({
+      groupId: group.groupId,
+      playerIds: group.playerIds.map(playerId => ({
+        playerId: playerId,
+        orderNum: orderNum++
+      }))
+    }));
+
     const obj = id
       ? { gfSchedule: { ...value, id, startTime, endTime }, group }
       : { gfSchedule: { ...value, startTime, endTime }, group };
@@ -147,12 +158,12 @@ const AddEditSchedule = ({
   const handleSelectLeague = async (value: number, info) => {
     setScheduleId1(null)
     const groupRes = await GetByLeagueIdGroupApi({
-      pageSize: 100,
+      pageSize: 1000,
       pageNum: 1,
       leagueId: value,
     });
     const playerRes = await GetByLeagueIdPlayerApi({
-      pageSize: 100,
+      pageSize: 1000,
       pageNum: 1,
       leagueId: value,
     });
@@ -181,16 +192,22 @@ const AddEditSchedule = ({
         startTime: dayjs(info.gfSchedule.startTime, "YYYY-MM-DD HH:mm:ss"),
         endTime: info.gfSchedule.endTime?dayjs(info.gfSchedule.endTime, "YYYY-MM-DD HH:mm:ss"):"",
         group: info.group
-          ? info.group.map((item) => ({
+          ? info.group.map((item) => {
+            let a:any=[]
+            item.playerIds.forEach((i)=>{a.push(i.playerId)})
+            return {
               groupId: item.groupId.toString(),
-              playerIds: item.playerIds,
-            }))
+              playerIds: a,
+            }
+          })
           : [],
       });
 
       setTimeout(() => {
         let arr1 = info.group.map((item) => {
-          return item.playerIds;
+          let a:any=[]
+          item.playerIds.forEach((i)=>{a.push(i.playerId)})
+          return a;
         });
         let arr2 = arr1.map((group) =>
           handleLabel(playerRes.data.list).filter((item) => {
@@ -412,8 +429,10 @@ const AddEditSchedule = ({
                           rules={[{ required: true, message: "请选择人员" }]}
                         >
                           <Select
+                          showSearch
                             mode="multiple"
                             allowClear
+                            optionFilterProp="label"
                             style={{ width: "360px" }}
                             placeholder="请选择人员"
                             onChange={(value, option) =>

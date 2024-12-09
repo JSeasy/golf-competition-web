@@ -9,8 +9,11 @@ const Schedule=[
       {
         path:'/schedule',
         element:lazyLoad(React.lazy(()=>import("@/views/Schedule")))
+      },
+      {
+        path:'/sort/:id',
+        element:lazyLoad(React.lazy(()=>import("@/views/Sort")))
       }
-
     ]
   }
   

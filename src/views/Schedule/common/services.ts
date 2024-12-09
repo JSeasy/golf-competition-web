@@ -151,3 +151,23 @@ export const DeleteScheduleListApi = (params:number[]): Promise<any> => {
    export const GetScheduleAsMatchListApi = (params: {id:number}): Promise<any> =>{
       return Get('/schedule/selectByLeagueId', { params })
     }
+
+
+
+
+
+    
+      /**
+ * @description 修改出场顺序
+ */
+   export const PostUpdateOrderpi = (params: any): Promise<any> => {
+    return Post('/updateList', { params })
+  }
+
+
+  /**
+ * @description 锁定或者解除锁定
+ */
+    export const GetLockScheduleApi = (params: {id:number,isLock:number}): Promise<any> =>{
+      return Get('/schedule/lockSchedule', { params })
+    }

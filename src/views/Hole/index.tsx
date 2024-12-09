@@ -20,6 +20,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { styled } from "styled-components";
 import { UploadOutlined } from "@ant-design/icons";
 import type { UploadProps } from "antd";
+import store from "@/store";
 
 const Hole = () => {
   // 定义表格数据
@@ -299,6 +300,7 @@ const Hole = () => {
     action: `${import.meta.env.VITE_API_URL}/golfHole/batchEnterHole`,
     headers: {
       authorization: "authorization-text",
+      token:store.getState().user.token
     },
     data: {
       leagueId: Number(leagueId), // 静态参数

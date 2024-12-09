@@ -84,6 +84,10 @@ const LayoutMenu = () => {
           path: "/seasonModification",
           label: "赛程赛季统计数据修改",
         },
+        {
+          path: "/statistics",
+          label: "大屏展示",
+        },
 
       ];
       setMenuList(deepLooFloat(data));

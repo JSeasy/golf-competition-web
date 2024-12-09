@@ -41,6 +41,12 @@ const Group = () => {
     //   key: "date",
     // },
     {
+      title: "是否焦点组",
+      dataIndex: "isFocus",
+      key: "isFocus",
+      render: (gender) => (gender === 1 ? "是" : gender === 0 ? "否" : ""),
+    },
+    {
       title: "备注",
       key: "remark",
       dataIndex: "remark",

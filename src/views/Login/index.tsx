@@ -6,7 +6,8 @@ import styled from 'styled-components';
 import { Form, Input, Button, message, Space, Image } from 'antd';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { setLogin } from '@/store/user';
-import { LoginApi } from './common/services';
+import { LoginApi ,GetCaptcha} from './common/services';
+import { encryptAES, decryptAES } from '../../utils/aes';
 
 const Login: React.FC = () => {
   const uuid = useRef<string>('');
@@ -29,49 +30,71 @@ const Login: React.FC = () => {
     remember: false,
   };
 
-  // useEffect(() => {
-  //   getCaptcha();
-  // }, []);
+  useEffect(() => {
+    getCaptcha();
+  }, []);
 
-  // const getCaptcha = () => {
-  //   const s: any = [];
-  //   const hexDigits = '0123456789abcdef';
-  //   for (let i = 0; i < 36; i++) {
-  //     s[i] = hexDigits.substr(Math.floor(Math.random() * 0x10), 1);
-  //   }
-  //   s[14] = '4';
-  //   s[19] = hexDigits.substr((s[19] & 0x3) | 0x8, 1);
-  //   s[8] = s[13] = s[18] = s[23] = '-';
-  //   const _uuid = s.join('');
-  //   uuid.current = _uuid;
-  //   setCaptchaUrl(`${process.env.API_HOST}/hzy-admin/captcha?uuid=${_uuid}`);
-  // };
+  const getCaptcha = async() => {
+    
+    // const s: any = [];
+    // const hexDigits = '0123456789abcdef';
+    // for (let i = 0; i < 36; i++) {
+    //   s[i] = hexDigits.substr(Math.floor(Math.random() * 0x10), 1);
+    // }
+    // s[14] = '4';
+    // s[19] = hexDigits.substr((s[19] & 0x3) | 0x8, 1);
+    // s[8] = s[13] = s[18] = s[23] = '-';
+    // const _uuid = s.join('');
+    // uuid.current = _uuid;
+    // setCaptchaUrl(`${import.meta.env.VITE_API_URL}/sysUser/captcha?timestamp=${new Date().getTime()}`);
 
+    try{
+      const { data, status, msg } = await GetCaptcha();
+      if(status===200){
+        setCaptchaUrl(`data:image/jpeg;base64,${data}`);
+      }else{
+        message.error(msg);
+      }
+    }catch(e){
+      console.error(e);
+      message.error("获取验证码失败,请点击重试！");
+    }
+
+    
+
+  };
+
+ 
   const handleClickLogin = useCallback(
-    async ({ password, userName }: any) => {
+    async ({ password, userName ,captcha}: any) => {
+      let hashedPassword=await encryptAES(password)
+      let hashedUserName=await encryptAES(userName)
+      console.log(hashedPassword,hashedUserName,'hashedUserName')
       try {
         const params = {
-          userName,
-          password,
+          userName:hashedUserName,
+          password:hashedPassword,
+          captcha:captcha
           // captcha,
           // uuid: uuid.current,
           // grant_type: 'password',
         };
-        // dispatch(setLogin('token'));
+     
         // 模拟的 API 调用逻辑
         const { data, status, msg } = await LoginApi(params);
 
         if (status === 200) {
           localStorage.setItem('userId', data.id);
-          // getCaptcha();
-          dispatch(setLogin(data));
+          getCaptcha();
+          console.log(data,'---')
+          dispatch(setLogin(data.token));
           // navigate('/home');
         } else {
           msg && message.error(msg);
-          // getCaptcha();
+          getCaptcha();
         }
       } catch (e) {
-        // getCaptcha();
+        getCaptcha();
         console.error(e);
       }
     },
@@ -95,14 +118,14 @@ const Login: React.FC = () => {
                 placeholder="密码"
               />
             </Form.Item>
-            {/* <Space>
+            <Space>
               <Form.Item name="captcha" rules={[{ required: true, message: '请输入验证码' }]}>
                 <Input prefix={<SafetyOutlined className="site-form-item-icon" />} size="large" placeholder="验证码" />
               </Form.Item>
               <div>
-                <Image width={120} height={40} src={captchaUrl} preview={false}  />
+                <Image width={120} height={40} src={captchaUrl} preview={false}   onClick={getCaptcha}/>
               </div>
-            </Space> */}
+            </Space>
             <Form.Item>
               <Button type="primary" htmlType="submit" size="large" loading={user.status === 'loading'} className="submit-btn">
                 登录

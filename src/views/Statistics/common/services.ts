@@ -28,4 +28,11 @@ import { TAccountList, TScheduleList } from './typing'
       return Get('/league/pageSelect', { params })
     }
   
+      /**
+ * @description 获取赛事列表数据
+ */
+        export const GetRowApi = (params: {type:number}): Promise<any> =>{
+          return Get('/dictionary/selectByType', { params })
+        }
+   
   

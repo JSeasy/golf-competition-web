@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Button, message, Popconfirm, Select, Space, Table } from "antd";
 import AddEditUser from "./components/addEditUser";
 import { DeleteUserListApi, GetUserListApi } from "./common/services";
-
+import { encryptAES, decryptAES } from '../../utils/aes';
 const User = () => {
   // 定义表格数据
   const [dataSource, setDataSource] = useState([]);
@@ -45,6 +45,12 @@ const User = () => {
       dataIndex: "leagueName",
       key: "leagueName",
     },
+    
+    {
+      title: "所属组别",
+      dataIndex: "groupName",
+      key: "groupName",
+    },
     {
       title: "角色",
       dataIndex: "role",
@@ -85,7 +91,13 @@ const User = () => {
         pageNum,// 当前页码，从1开始 
         pageSize, // 每页显示记录数
       });
-      setDataSource(data.list);
+      let decryptedList: any= [];
+
+      for (const item of data.list) {
+        const decryptedUserName = await decryptAES(item.userName);
+          decryptedList.push({ ...item, userName: decryptedUserName });
+      }
+      setDataSource(decryptedList);
       setPagination({
         current: data.pageNum,
         pageSize: data.pageSize,
@@ -93,7 +105,7 @@ const User = () => {
       })
       setLoading(false);
     } catch (error) {
-      console.log(error);
+      console.log(error,'999');
     }
   };
 

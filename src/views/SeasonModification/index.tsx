@@ -283,6 +283,13 @@ const SeasonModification = () => {
         marker2:'drivingAccuracy'
       },
       {
+        label: '开球距离',
+        leagueValue: leagueData.drivingDistance,
+        scheduleValue: selectedPlayer.leagueStatistics.drivingDistance,
+        marker1:'drivingDistance',
+        marker2:'drivingDistance'
+      },
+      {
         label: 'par数量',
         leagueValue: leagueData.parNum,
         scheduleValue: selectedPlayer.leagueStatistics.parNum,
@@ -290,11 +297,11 @@ const SeasonModification = () => {
         marker2:'parNum'
       },
       {
-        label: '推杆数',
-        leagueValue: leagueData.putts,
-        scheduleValue: selectedPlayer.leagueStatistics.putts,
-        marker1:'putts',
-        marker2:'putts'
+        label: '平均推杆数',
+        leagueValue: leagueData.puttsPer,
+        scheduleValue: selectedPlayer.leagueStatistics.puttsPerRound,
+        marker1:'puttsPer',
+        marker2:'puttsPerRound'
       },
       {
         label: '小鸟球',
@@ -316,6 +323,27 @@ const SeasonModification = () => {
         scheduleValue: selectedPlayer.leagueStatistics.bogeys,
         marker1:'bogeys',
         marker2:'bogeys'
+      },
+      {
+        label: '三杆洞的平均杆数',
+        leagueValue: leagueData.avgThreeParStroke,
+        scheduleValue: selectedPlayer.leagueStatistics.avgThreeParStroke,
+        marker1:'avgThreeParStroke',
+        marker2:'avgThreeParStroke'
+      },
+      {
+        label: '四杆洞的平均杆数',
+        leagueValue: leagueData.avgFourParStroke,
+        scheduleValue: selectedPlayer.leagueStatistics.avgFourParStroke,
+        marker1:'avgFourParStroke', 
+        marker2:'avgFourParStroke'
+      },
+      {
+        label: '五杆洞的平均杆数',
+        leagueValue: leagueData.avgFiveParStroke,
+        scheduleValue: selectedPlayer.leagueStatistics.avgFiveParStroke,
+        marker1:'avgFiveParStroke',
+        marker2:'avgFiveParStroke'
       }
     ];
     return details;

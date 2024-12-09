@@ -12,7 +12,7 @@ const DataStatistics = () => {
   const location = useLocation();
   const [pageNum, setPageNum] = useState(1);
   const [tatalPage, setTatalPage] = useState(1);
-  const { leagueId, scheduleId } = location.state || {};
+  const { leagueId, scheduleId ,row} = location.state || {};
   let advertisingData=[
     {
       text:'安踏体育',
@@ -76,6 +76,7 @@ const DataStatistics = () => {
     },
   ]
 
+
   useEffect(() => {
     if (!leagueId || !scheduleId) {
       navigate("/statistics");
@@ -83,32 +84,33 @@ const DataStatistics = () => {
     handleGetDataList();
     const timeIntervalId = setInterval(() => {
       handleGetDataList();
-    }, 13000);
+    }, 20000);
     // 动画闪烁
     const colors = ["#5ad692", "#C7EBD1"];
     let index = 0;
     const interval = setInterval(() => {
       index = (index + 1) % colors.length;
       setColor(colors[index]);
-    }, 400);
+    }, 700);
     return () => {
       clearInterval(timeIntervalId);
       clearInterval(interval);
     };
+
   }, [pageNum]);
 
   useEffect(() => {
     const timePaging = setInterval(() => {
       const screenHeight = window.innerHeight-530;
       console.log(window.innerHeight)
-      const rowsToShow = Math.floor(screenHeight / 40);
+      // const rowsToShow = Math.floor(screenHeight / 40);
       let page = pageNum + 1;
-      console.log(page,tatalPage,rowsToShow,Math.ceil(tatalPage / rowsToShow))
-      if (page > Math.ceil(tatalPage / rowsToShow)) {
+      // console.log(page,tatalPage,rowsToShow,Math.ceil(tatalPage / rowsToShow))
+      if (page > Math.ceil(tatalPage / Number(row))) {
         page = 1;
       }
       setPageNum(page);
-    }, 20000);
+    }, 30000);
     return () => {
       clearInterval(timePaging);
     };
@@ -116,14 +118,11 @@ const DataStatistics = () => {
 
   const handleGetDataList = async () => {
     try {
-      const screenHeight = window.innerHeight-530;
-      console.log(screenHeight)
-      const rowsToShow = Math.floor(screenHeight / 40);
       const { status, data } = await GetShowBoarApi({
         leagueId: leagueId,
         scheduleId: scheduleId,
         pageNum: pageNum,
-        pageSize: rowsToShow,
+        pageSize: row,
       });
       if (status === 200) {
         data["list"] = data.pageInfo.list;
@@ -180,7 +179,8 @@ const DataStatistics = () => {
         <div className="title">
           <div className="back">
             <img
-              src="../../../image/back.png"
+            style={{width:'40px'}}
+              src="https://s1.4sai.com/src/img/png/ab/abe31e8bd8af44d5bfbbabeaab5333e3.png?imageMogr2/auto-orient/thumbnail/!282x282r/gravity/Center/crop/282x282/quality/85/%7CimageView2/2/w/282&e=1735488000&token=1srnZGLKZ0Aqlz6dk7yF4SkiYf4eP-YrEOdM1sob:N6La9-b0yK3plRm95udBRigP7YU="
               alt=""
               onClick={() => handleback()}
             />
@@ -192,7 +192,7 @@ const DataStatistics = () => {
             <table className="statistics-table">
               <thead>
                 <tr>
-                  <th style={{ height: "65px" }} rowSpan={2}>
+                  <th style={{ height: "80px" }} rowSpan={2}>
                     排行榜
                   </th>
                 </tr>
@@ -216,17 +216,19 @@ const DataStatistics = () => {
                         <span>
                           {item.name}(
                           {item.sex === "1" ? (
-                            <img
-                              style={{ width: "13px", verticalAlign: "middle" }}
-                              src="../../../image/male.png"
-                              alt="男"
-                            />
+                            // <img
+                            //   style={{ width: "13px", verticalAlign: "middle" }}
+                            //   src="../../../image/male.png"
+                            //   alt="男"
+                            // />
+                            <span>男</span>
                           ) : (
-                            <img
-                              style={{ width: "15px", verticalAlign: "middle" }}
-                              src="../../../image/female.png"
-                              alt="女"
-                            />
+                            // <img
+                            //   style={{ width: "15px", verticalAlign: "middle" }}
+                            //   src="../../../image/female.png"
+                            //   alt="女"
+                            // />
+                            <span>女</span>
                           )}
                           )
                         </span>
@@ -252,7 +254,7 @@ const DataStatistics = () => {
                 <tr>
                   <th rowSpan={2}>组</th>
                   <th rowSpan={2}>球员</th>
-                  <th rowSpan={2}>状态</th>
+                <th rowSpan={2} style={{padding:'5px'}}>状态</th>
                   {dataList?.holeList.map((item: any, index: number) =>
                     index < 9 ? <th key={item.id}>{item.holeNumber}</th> : null
                   )}
@@ -318,29 +320,32 @@ const DataStatistics = () => {
                           />
                           {item.name}
                           {item.sex === "1" ? (
-                            <img
-                              style={{
-                                width: "13px",
-                                verticalAlign: "middle",
-                                float: "right",
-                              }}
-                              src="../../../image/male.png"
-                              alt="男"
-                            />
+                            // <img
+                            //   style={{
+                            //     width: "13px",
+                            //     verticalAlign: "middle",
+                            //     float: "right",
+                            //   }}
+                            //   src="../../../image/male.png"
+                            //   alt="男"
+                            // />
+                            <span>(男)</span>
                           ) : (
-                            <img
-                              style={{
-                                width: "15px",
-                                verticalAlign: "middle",
-                                float: "right",
-                              }}
-                              src="../../../image/female.png"
-                              alt="女"
-                            />
+                            // <img
+                            //   style={{
+                            //     width: "15px",
+                            //     verticalAlign: "middle",
+                            //     float: "right",
+                            //   }}
+                            //   src="../../../image/female.png"
+                            //   alt="女"
+                            // />
+                            <span>(女)</span>
                           )}
                         </td>
                         <td
                           className="status"
+                          style={{padding:'5px !important'}}
                           dangerouslySetInnerHTML={{ __html: item.status }}
                         />
                         {item.holeAndScore &&
@@ -354,7 +359,7 @@ const DataStatistics = () => {
                                 }
                                 style={{
                                   background:
-                                    Number(item.nextHoleNumber) === index1 + 1
+                                    Number(item.nextHoleNumber) === index1 + 1 && item.isFocus
                                       ? color
                                       : "",
                                 }}
@@ -376,7 +381,7 @@ const DataStatistics = () => {
                                 }
                                 style={{
                                   background:
-                                    Number(item.nextHoleNumber) === index1 + 1
+                                    Number(item.nextHoleNumber) === index1 + 1 && item.isFocus
                                       ? color
                                       : "",
                                 }}
@@ -402,7 +407,9 @@ const DataStatistics = () => {
           </div>
         </div>
       </div>
-      <div style={{position:'fixed',left:'0',bottom:'0',width:'100%',height:'150px',background:'#f1f5f5',paddingTop:'10px'}}>
+
+
+      {/* <div style={{position:'fixed',left:'0',bottom:'0',width:'100%',height:'150px',background:'#f1f5f5',paddingTop:'10px'}}>
       <Carousel autoplay autoplaySpeed={10000}>
         {groupedAdvertisingData.map((group, index) => (
           <div>
@@ -422,7 +429,7 @@ const DataStatistics = () => {
          
         ))}
       </Carousel>
-      </div>
+      </div> */}
 
     </>
   );

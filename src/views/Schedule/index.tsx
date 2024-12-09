@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, message, Popconfirm, Select, Space, Table } from "antd";
 import AddEditSchedule from "./components/addEditSchedule";
-import { DeleteScheduleListApi, GetScheduleListApi } from "./common/services";
+import { DeleteScheduleListApi, GetScheduleListApi ,GetLockScheduleApi} from "./common/services";
 import { Link } from "react-router-dom";
 
 
@@ -83,11 +83,17 @@ const Schedule = () => {
       key: "action",
       render: (_, record) => (
         <Space size="middle">
+          <Link  to={`/sort/${record.id}`}>编辑人员出场顺序</Link>
           <Link  to={`/hole/${record.id}/${record.leagueId}/${record.courseId}`}>进入球洞管理</Link>
           <a onClick={() => handleEdit(record.id)}>编辑</a>
           <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.id)}>
             <a type="primary">删除</a>
           </Popconfirm>
+          {
+            record.isLock===1?<a  onClick={() => handleIsLocking(record.id,0)}>锁定</a>:<a onClick={() => handleIsLocking(record.id,1)}>解除锁定</a>
+          }
+          
+          
         </Space>
       ),
     }, 
@@ -168,6 +174,16 @@ const Schedule = () => {
     selectedRowKeys,
     onChange: onSelectChange,
   };
+
+  
+
+  const handleIsLocking=async(id:number,isLock:number)=>{
+    const {status}=await GetLockScheduleApi({id,isLock})
+    if(status===200){
+      isLock===0?message.success('锁定成功'):message.success('解锁成功')
+      handleGetScheduleList(pagination.current, pagination.pageSize);
+    }
+  }
 
   return (
     <>

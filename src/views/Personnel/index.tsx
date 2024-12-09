@@ -5,6 +5,7 @@ import { DeletePersonnelListApi, GetPersonnelListApi,  GetPersonnelByLeagueIdApi
 import { UploadOutlined } from "@ant-design/icons";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { getMatchList } from "@/store/match";
+import store from "@/store";
 
 const Personnel = () => {
   // 定义表格数据
@@ -38,11 +39,11 @@ const Personnel = () => {
       dataIndex: "name",
       key: "name",
     },
-    // {
-    //   title: "照片",
-    //   dataIndex: "photo",
-    //   key: "photo",
-    // },
+    {
+      title: "英文名",
+      dataIndex: "enName",
+      key: "enName",
+    },
     {
       title: "性别",
       dataIndex: "gender",
@@ -248,6 +249,7 @@ const Personnel = () => {
     action: `${import.meta.env.VITE_API_URL}/player/batchEnterPlayer `,
     headers: {
       authorization: "authorization-text",
+      token:store.getState().user.token
     },
     data: {
       leagueId: Number(leagueId), // 静态参数

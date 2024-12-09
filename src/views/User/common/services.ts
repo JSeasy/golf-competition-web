@@ -112,6 +112,13 @@ import { TAccountList, TUserList } from './typing'
 export const DeleteUserListApi = (params:number[]): Promise<any> => {
   return Delete('/sysUser/delete', { params })
 }
+
+  /**
+ * @description 根据赛事查分组
+ */
+    export const GetByLeagueIdGroupApi = (params:{pageSize:number,pageNum:number,leagueId:number} ): Promise<any> => {
+      return Get('/group/pageSelectByLeagueId', { params })
+    }
     
 
   

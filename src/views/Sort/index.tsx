@@ -1,0 +1,156 @@
+import React, { useEffect, useState } from 'react';
+import { Table, InputNumber, Space, Button, Select, message } from 'antd';
+import { GetScheduleIdListApi,PostUpdateOrderpi } from '../Schedule/common/services';
+import { useNavigate, useParams } from 'react-router-dom';
+
+const Sort = () => {
+  // 初始化平面化的 player 数据
+  const [players, setPlayers] = useState([]);
+  const [data, setData] = useState<any>([]);
+  const { id} = useParams();
+  const navigate = useNavigate();
+
+    
+  useEffect(()=>{
+    handleGetStaffAndPlayers()
+  },[])
+  const handleGetStaffAndPlayers=async()=>{
+    try {
+      const { status, data } = await GetScheduleIdListApi({
+        scheduleId: String(id),
+      });
+      if (status === 200) {
+        setData(data.group)
+        let arr:any=[]
+        data.group.forEach((item)=>{
+          item.playerIds.forEach((i)=>{
+            arr.push ({
+              groupId:item.groupId,
+              groupName:item.groupName,
+              playerId: i.playerId,
+              playerName: i.playerName, 
+              orderNum: i.orderNum,
+            })
+          })
+        })
+        console.log(arr,'arr')
+        setPlayers(arr)
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  // 更新 orderNum
+  const handleOrderChange = (value, playerId) => {
+    const updatedPlayers = players.map(player =>
+      player.playerId === playerId ? { ...player, orderNum: value } : player
+    );
+    setPlayers(updatedPlayers);
+  };
+
+  // 点击保存按钮后排序
+  const handleSave = async() => {
+    // 按照新的 orderNum 排序
+    const sortedPlayers = [...players].sort((a, b) => a.orderNum - b.orderNum);
+    
+    // 按顺序重新设置 orderNum
+    sortedPlayers.forEach((player, index) => {
+      player.orderNum = index + 1
+      player.scheduleId=id
+    });
+    setPlayers(sortedPlayers);
+
+    const {status}=await PostUpdateOrderpi(sortedPlayers)
+    if(status===200){
+      message.success("保存成功")
+    }
+  };
+
+  // 重新构建嵌套结构
+  const groupByGroupId = () => {
+    const groupedData = players.reduce((acc, player) => {
+      const { groupId, playerId, orderNum } = player;
+      if (!acc[groupId]) acc[groupId] = { groupId, playerIds: [] };
+      acc[groupId].playerIds.push({ playerId, orderNum });
+      return acc;
+    }, {});
+    return Object.values(groupedData);
+  };
+  
+  const handleGroupChange = (value, playerId) => {
+    const updatedPlayers = players.map(player =>
+      player.playerId === playerId ? { ...player, groupId: value } : player
+    );
+    setPlayers(updatedPlayers);
+  };
+
+
+ 
+    // 表格列设置
+    const columns = [
+      // {
+      //   title: '组',
+      //   dataIndex: 'groupName',
+      //   key: 'groupName',
+      // },
+      {
+        title: '球员',
+        dataIndex: 'playerName',
+        key: 'playerName',
+      },
+      {
+        title: 'Order Number',
+        dataIndex: 'orderNum',
+        key: 'orderNum',
+        render: (text, record) => (
+          <InputNumber
+            min={1}
+            value={record.orderNum}
+            onChange={(value) => handleOrderChange(value, record.playerId)}
+          />
+        ),
+      },
+      {
+        title: '组',
+        dataIndex: 'groupId',
+        key: 'groupId',
+        render: (text, record, index) => {
+          const obj = {
+            children: (
+              <Select
+              defaultValue={record.groupId}
+              style={{ width: 120 }}
+              onChange={(value) => handleGroupChange(value, record.playerId)}
+              options={data.length?data.map((item)=>{
+                return {value:item.groupId,label:item.groupName,}
+              }):[]}
+            />
+            ),
+            props: {},
+          };
+          return obj;
+        },
+      },
+    ];
+
+  return (
+    <div>
+       <Space style={{ marginTop: 16 }}>
+        <Button type="primary" onClick={() => navigate(-1)}  style={{ marginRight: "30px" }}>返回赛程</Button>
+        <Button type="primary" onClick={handleSave} >保存顺序</Button>
+    
+      </Space>
+          
+      <Table
+        columns={columns}
+        dataSource={players}
+        rowKey="playerId"
+        pagination={false}
+        scroll={{ y:700 }} // 设置纵向滚动高度
+      />
+    </div>
+  );
+};
+
+export default Sort;

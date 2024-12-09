@@ -1,7 +1,7 @@
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { Button, message, Select } from "antd";
 import styled from "styled-components";
-import { GetMatchListApi, GetScheduleList } from "./common/services";
+import { GetMatchListApi, GetScheduleList,GetRowApi } from "./common/services";
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './index.css'
@@ -16,13 +16,25 @@ const Statistics = () => {
   const [selectedLeague,setSelectedLeague]=useState<number>()
   const [selectedSchedule,setSelectedSchedule]=useState<number>()
   const [matchList,setMatchList]=useState([])
+  const [row, setRow] = useState(15);
   useEffect(()=>{
     handleGetMatchList()
+    getRow()
     if(leagueId && scheduleId){
       handleSelectLeague(Number(leagueId))
       setSelectedSchedule(Number(scheduleId))
     }
+    
   },[])
+
+  const getRow=async()=>{
+    const { status, data } = await GetRowApi({
+      type:10
+    });
+    if(status===200){
+      setRow(Number(data[0].value))
+    }
+  }
 
   const handleGetMatchList = async () => {
     try {
@@ -74,7 +86,7 @@ const Statistics = () => {
       return
     }
     navigate('/dataStatistics', {
-      state: { leagueId: selectedLeague, scheduleId: selectedSchedule },
+      state: { leagueId: selectedLeague, scheduleId: selectedSchedule ,row:row},
     });
   }
   

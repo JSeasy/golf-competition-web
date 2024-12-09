@@ -1,4 +1,4 @@
-import { DatePicker, Form, Input, message, Modal, Select } from "antd"
+import { DatePicker, Form, Input, message, Modal, Radio, Select, TimePicker } from "antd"
 import second from 'first'
 import { GetGroupIdListApi, PostAddGroupListApi, PostUpdateGroupApi } from "../common/services"
 import { useEffect, useState } from 'react';
@@ -39,6 +39,7 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
       }
       proGroupForm.setFieldsValue({
         ...data,
+        entryTime: data.entryTime.length>5?dayjs(data.entryTime, "HH:mm:ss"):'',
       })
     } catch (error) {
       console.log(error)
@@ -47,12 +48,12 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
 
     // 创建/编辑 确定
     const handleGroupOk=async(value:any)=>{
-      // let date=value.date.format('YYYY-MM-DD HH:mm:ss');
+      let entryTime=value.entryTime.format('HH:mm:ss');
       if(!value.order){
         value.order=1
       }
       try {
-        const { status } =id ? await PostUpdateGroupApi({ ...value,id }) : await PostAddGroupListApi({ ...value })
+        const { status } =id ? await PostUpdateGroupApi({ ...value,id,entryTime }) : await PostAddGroupListApi({ ...value,entryTime })
         if (status !== 200) {
           message.error('操作失败')
           return
@@ -91,8 +92,8 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
         <Form
           form={proGroupForm}
           name="formProgram"
-          labelCol={{ span: 4 }}
-          wrapperCol={{ span: 20 }}
+          labelCol={{ span: 5 }}
+          wrapperCol={{ span: 19 }}
           autoComplete="off">
           <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入赛事名称' }]}>
             <Input />
@@ -108,16 +109,26 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
           <Form.Item label="击打顺序" name="order" >
             <Input placeholder="请输入击打顺序，默认为第一洞"/>
           </Form.Item>
-          {/* <Form.Item label="分组时间" name="date">
-            <DatePicker
+          <Form.Item label="出场时间" name="entryTime" rules={[{ required: true, message: '请选择出场时间' }]}>
+            {/* <DatePicker
               showTime
               format="YYYY-MM-DD HH:mm:ss"
               onChange={(value, dateString) => {
                 console.log('Selected Time: ', value);
                 console.log('Formatted Selected Time: ', dateString);
               }}
-            />
-          </Form.Item> */}
+            /> */}
+            <TimePicker      onChange={(value, dateString) => {
+                console.log('Selected Time: ', value);
+                console.log('Formatted Selected Time: ', dateString);
+              }} defaultOpenValue={dayjs('00:00:00', 'HH:mm:ss')} />
+          </Form.Item>
+          <Form.Item name="isFocus"  label="是否是焦点组" >
+            <Radio.Group value={0}>
+              <Radio value={1}>是</Radio>
+              <Radio value={0}>否</Radio>
+            </Radio.Group>
+          </Form.Item>
           <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>

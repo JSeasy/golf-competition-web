@@ -237,6 +237,12 @@ const AddEditPersonnel = ({
           >
             <Input />
           </Form.Item>
+          <Form.Item
+            label="英文名"
+            name="enName"
+          >
+            <Input />
+          </Form.Item>
           {/* <Form.Item label="照片" name="photo"  >
             <Upload
               name="avatar"
@@ -325,7 +331,7 @@ const AddEditPersonnel = ({
             </Col>}
             
           </Row> */}
-             <Form.Item label="设备号" name="deviceId"  rules={[{ required: true, message: "请输入设备号" }]}>
+             <Form.Item label="设备号" name="deviceId">
             <Input />
           </Form.Item>
           <Form.Item label="所属俱乐部" name="club">
