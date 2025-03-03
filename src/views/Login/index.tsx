@@ -7,16 +7,16 @@ import { Form, Input, Button, message, Space, Image } from 'antd';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { setLogin } from '@/store/user';
 import { LoginApi ,GetCaptcha} from './common/services';
-import { encryptAES, decryptAES } from '../../utils/aes';
+import { encryptAES } from '../../utils/aes';
 
 const Login: React.FC = () => {
-  const uuid = useRef<string>('');
+  // const uuid = useRef<string>('');
   const [captchaUrl, setCaptchaUrl] = useState<string>('');
   const [form] = Form.useForm();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user);
   const navigate = useNavigate();
-  const users: any = {};
+  // const users: any = {};
   // const INIT_DATA = users.remember
   //   ? users
   //   : {
@@ -66,15 +66,14 @@ const Login: React.FC = () => {
 
  
   const handleClickLogin = useCallback(
-    async ({ password, userName ,captcha}: any) => {
-      let hashedPassword=await encryptAES(password)
-      let hashedUserName=await encryptAES(userName)
-      console.log(hashedPassword,hashedUserName,'hashedUserName')
+    async ({ password, userName, captcha }: any) => {
+      const hashedPassword=await encryptAES(password.replace(/\s+/g,''))
+      const hashedUserName=await encryptAES(userName.replace(/\s+/g,''))
       try {
         const params = {
           userName:hashedUserName,
           password:hashedPassword,
-          captcha:captcha
+          captcha:captcha.replace(/\s+/g,'')
           // captcha,
           // uuid: uuid.current,
           // grant_type: 'password',
