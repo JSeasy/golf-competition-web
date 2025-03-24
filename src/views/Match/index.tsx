@@ -55,6 +55,23 @@ const Match = () => {
       key: "typeName",
       dataIndex: "typeName",
     },
+    {
+      title: "比赛状态",
+      key: "leagueType",
+      dataIndex: "leagueType",
+      render: (status: number) =>{
+        return(status === 1
+          ? "未开始"
+          : status === 2
+          ? "进行中"
+          : status === 3
+          ? "直播中"
+          : status === 4
+          ? "已结束"
+          : "")
+      }
+
+    },
     // {
     //   title: "主办方",
     //   key: "organizer",

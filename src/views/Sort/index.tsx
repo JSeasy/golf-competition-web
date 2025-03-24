@@ -21,7 +21,7 @@ const Sort = () => {
       });
       if (status === 200) {
         setData(data.group)
-        let arr:any=[]
+        const arr:any=[]
         data.group.forEach((item)=>{
           item.playerIds.forEach((i)=>{
             arr.push ({
@@ -43,9 +43,9 @@ const Sort = () => {
 
   // 更新 orderNum
   const handleOrderChange = (value, playerId) => {
-    const updatedPlayers = players.map(player =>
-      player.playerId === playerId ? { ...player, orderNum: value } : player
-    );
+    const updatedPlayers = players.map((player) =>{
+      return player.playerId === playerId ? { ...player, orderNum: value } : player
+    });
     setPlayers(updatedPlayers);
   };
 
@@ -53,12 +53,18 @@ const Sort = () => {
   const handleSave = async() => {
     // 按照新的 orderNum 排序
     const sortedPlayers = [...players].sort((a, b) => a.orderNum - b.orderNum);
-    
+    console.log(sortedPlayers)
     // 按顺序重新设置 orderNum
     sortedPlayers.forEach((player, index) => {
-      player.orderNum = index + 1
+      // player.orderNum = index + 1
       player.scheduleId=id
     });
+    const uniqueValues = new Set(sortedPlayers.map(item => item['orderNum']));
+    if(uniqueValues.size<sortedPlayers.length){
+      alert("排序不能重复")
+      return
+    }
+
     setPlayers(sortedPlayers);
 
     const {status}=await PostUpdateOrderpi(sortedPlayers)

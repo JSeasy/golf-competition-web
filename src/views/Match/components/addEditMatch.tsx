@@ -32,7 +32,7 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
       const { status, data } = await GetMatchTypeApi({type:2})
       if(status===200){
         console.log(handleLabel(data),'handleLabel(data)')
-        let arr=handleLabel(data)
+        const arr=handleLabel(data)
         // arr.unshift({label: '取消选择', value: ''})
         // console.log(arr)
 
@@ -60,6 +60,7 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
       if (status !== 200) {
         return message.error(msg)
       }
+      console.log(data,'data')
       proMatchForm.setFieldsValue({
         ...data,
         startDate: dayjs(data.startDate, "YYYY-MM-DD HH:mm:ss"),
@@ -73,8 +74,8 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
 
     // 创建/编辑 确定
     const handleMatchOk=async(value:any)=>{
-      let startDate=value.startDate.format('YYYY-MM-DD HH:mm:ss');
-      let endDate=value.endDate?value.endDate.format('YYYY-MM-DD HH:mm:ss'):null;
+      const startDate=value.startDate.format('YYYY-MM-DD HH:mm:ss');
+      const endDate=value.endDate?value.endDate.format('YYYY-MM-DD HH:mm:ss'):null;
       // let regDeadline=value.regDeadline?value.regDeadline.format('YYYY-MM-DD HH:mm:ss'):null;
       try {
         const { status } =id ? await PostUpdateMatchApi({ ...value,id, startDate,endDate }) : await PostAddMatchListApi({ ...value, startDate,endDate})
@@ -175,7 +176,18 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
               // onOk={onOk}
             />
           </Form.Item>
-
+          <Form.Item label="比赛状态" name="leagueType" rules={[{ required: true, message: '请选择比赛状态' }]}>
+              <Select
+                style={{ width: 120 }}
+                defaultValue={1}
+                options={[
+                  { value: 1, label: "未开始" },
+                  { value: 2, label: "进行中" },
+                  { value: 3, label: "直播中" },
+                  { value: 4, label: "已结束" },
+                ]}
+              />
+            </Form.Item>
 
           {/* <Form.Item label="主办方" name="organizer">
             <Input />

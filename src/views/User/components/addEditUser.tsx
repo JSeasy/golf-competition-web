@@ -42,12 +42,12 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
       if (status !== 200) {
         return message.error(msg);
       }
-      let userName = await decryptAES(data.userName);
+      const userName = await decryptAES(data.userName);
       proUserForm.setFieldsValue({
         ...data,
         userName,
       });
-      setIsGroupVisible(data.role === 26263443); 
+      setIsGroupVisible(data.role === 26263443|| data.role === 65865298); 
       handleMatchChange(data.leagueId);
     } catch (error) {
       console.log(error);
@@ -57,8 +57,8 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
   // 创建/编辑 确定
   const handleUserOk = async (value: any) => {
     try {
-      let userName = await encryptAES(value.userName);
-      let password = await encryptAES(value.password);
+      const userName = await encryptAES(value.userName);
+      const password = await encryptAES(value.password);
       const { status, msg } = id
         ? await PostUpdateUserApi({ ...value, userName, password, id })
         : await PostAddUserListApi({ ...value, userName, password });
@@ -108,7 +108,7 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
   const handleValuesChange = (changedValues: any) => {
     console.log(changedValues,'888')
     if (changedValues.role !== undefined) {
-      setIsGroupVisible(changedValues.role === 26263443); // 当角色为球洞录入人员时隐藏关联分组
+      setIsGroupVisible(changedValues.role === 26263443 || changedValues.role === 65865298); // 当角色为球洞录入人员时隐藏关联分组
     }
   };
 
@@ -154,6 +154,7 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
               options={[
                 { value: 16626298, label: "管理员" },
                 { value: 62651595, label: "后台管理员" },
+                { value: 65865298, label: "球员录入管理员"},
                 { value: 26263443, label: "球员录入人员(球童)" },
                 { value: 64134621, label: "球洞录入人员" },
               ]}

@@ -92,17 +92,17 @@ const AddEditSchedule = ({
   };
 
   const handleScheduleOk = async (value: any) => {
-    let startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
-    let endTime = value.endTime?value.endTime.format("YYYY-MM-DD HH:mm:ss"):null;
-    let group1 = value.group.map((item: any) => {
+    const startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
+    const endTime = value.endTime?value.endTime.format("YYYY-MM-DD HH:mm:ss"):null;
+    const group1 = value.group.map((item: any) => {
       console.log(item,'itemitemitem')
       return { groupId: item.groupId, playerIds: item.playerIds };
     });
     let orderNum = 1;
     
-    const group = group1.map(group => ({
+    const group = group1.map((group: any) => ({
       groupId: group.groupId,
-      playerIds: group.playerIds.map(playerId => ({
+      playerIds: group.playerIds.map((playerId:number) => ({
         playerId: playerId,
         orderNum: orderNum++
       }))
@@ -123,7 +123,7 @@ const AddEditSchedule = ({
       if(id){
         message.success("编辑成功")
       }else{
-        let scheduleId2=data
+        const scheduleId2=data
         if(scheduleId1){
           handleCupy(scheduleId2)
         }
@@ -139,8 +139,8 @@ const AddEditSchedule = ({
     }
   };
 
-  const handleCupy=async(scheduleId2:any)=>{
-    let {status}=await PostCupyScheduleListApi({scheduleId1:scheduleId1,scheduleId2:scheduleId2})
+  const handleCupy=async(scheduleId2:number)=>{
+    await PostCupyScheduleListApi({scheduleId1:scheduleId1,scheduleId2:scheduleId2})
   }
 
   const openNotification = (placement: NotificationPlacement) => {
@@ -155,7 +155,7 @@ const AddEditSchedule = ({
     handleUpdateVisible(false, "");
   };
 
-  const handleSelectLeague = async (value: number, info) => {
+  const handleSelectLeague = async (value: number, info:any) => {
     setScheduleId1(null)
     const groupRes = await GetByLeagueIdGroupApi({
       pageSize: 1000,
@@ -173,8 +173,8 @@ const AddEditSchedule = ({
     setOptions(handleLabel(playerRes.data.list));
     setPlayerList(handleLabel(playerRes.data.list));
     setAlphabetic(groupRes.data.list);
-    let length = groupRes.data.list.length;
-    let arr = Array.from({ length }, () => []);
+    const length = groupRes.data.list.length;
+    const arr = Array.from({ length }, () => []);
     setOptionsItem(arr);
     if (info.gfSchedule) {
       const idIndexMap = {};
@@ -193,7 +193,7 @@ const AddEditSchedule = ({
         endTime: info.gfSchedule.endTime?dayjs(info.gfSchedule.endTime, "YYYY-MM-DD HH:mm:ss"):"",
         group: info.group
           ? info.group.map((item) => {
-            let a:any=[]
+            const a:any=[]
             item.playerIds.forEach((i)=>{a.push(i.playerId)})
             return {
               groupId: item.groupId.toString(),
@@ -204,12 +204,12 @@ const AddEditSchedule = ({
       });
 
       setTimeout(() => {
-        let arr1 = info.group.map((item) => {
-          let a:any=[]
+        const arr1 = info.group.map((item) => {
+          const a:any=[]
           item.playerIds.forEach((i)=>{a.push(i.playerId)})
           return a;
         });
-        let arr2 = arr1.map((group) =>
+        const arr2 = arr1.map((group) =>
           handleLabel(playerRes.data.list).filter((item) => {
             if (group.includes(item.value)) {
               return item;
@@ -241,7 +241,7 @@ const AddEditSchedule = ({
 
     const {data,status}=await GetScheduleAsMatchListApi({id:value})
     if(status===200){
-      let arr=handleLabel(data)
+      const arr=handleLabel(data)
       arr.unshift({label: '取消选择', value: ''})
       setScheduleList(arr)
     }

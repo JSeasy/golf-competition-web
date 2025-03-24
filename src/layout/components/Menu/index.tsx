@@ -171,8 +171,8 @@ const LayoutMenu = () => {
 
   const getOpenKeys = (path: string) => {
     let newStr: string = "";
-    let newArr: any[] = [];
-    let arr = path.split("/").map((i) => "/" + i);
+    const newArr: Array[] = [];
+    const arr:Array = path.split("/").map((i) => "/" + i);
     for (let i = 1; i < arr.length; i++) {
       newStr += arr[i];
       newArr.push(newStr);

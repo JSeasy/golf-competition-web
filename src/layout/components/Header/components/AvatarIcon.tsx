@@ -14,7 +14,7 @@ import { setLogout } from '@/store/user'
 const AvatarIcon = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
-  const [passwordVisible, setPasswordVisible] = useState(false)
+  // const [passwordVisible, setPasswordVisible] = useState(false)
 
   // 退出登录
   const logout = () => {
@@ -32,12 +32,12 @@ const AvatarIcon = () => {
     })
   }
   // 修改密码
-  const handlePassword = () => {
-    setPasswordVisible(true)
-  }
-  const handleUpdatePassword = (value: boolean) => {
-    setPasswordVisible(value)
-  }
+  // const handlePassword = () => {
+  //   setPasswordVisible(true)
+  // }
+  // const handleUpdatePassword = (value: boolean) => {
+  //   setPasswordVisible(value)
+  // }
 
   // Dropdown Menu
   const menu = (

@@ -14,7 +14,7 @@ const useWebSocket = (url: string): WebSocketHook => {
     socketRef.current = new WebSocket(url);
 
     // 连接打开事件
-    socketRef.current.addEventListener('open', (event) => {
+    socketRef.current.addEventListener('open', () => {
       console.log('Connected to WebSocket server');
     });
 
@@ -25,7 +25,7 @@ const useWebSocket = (url: string): WebSocketHook => {
     });
 
     // 连接关闭事件
-    socketRef.current.addEventListener('close', (event) => {
+    socketRef.current.addEventListener('close', () => {
       console.log('Disconnected from WebSocket server');
     });
 
