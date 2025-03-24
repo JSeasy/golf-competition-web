@@ -123,6 +123,14 @@ export const DeletePersonnelListApi = (params:number[]): Promise<any> => {
 }
 
   /**
+ * @description 退赛
+ */
+  export const OutLeagueApi = (params:{playerId:number,leagueId:number} ): Promise<any> => {
+    return Get('/player/outLeague', { params })
+  }
+
+
+  /**
  * @description 根据赛事查询球员
  */
     export const GetSelectByLeagueIdApi = (params:{leagueId:number} ): Promise<any> => {

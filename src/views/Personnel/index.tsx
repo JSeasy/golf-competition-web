@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, message, Modal, Popconfirm, Select, Space, Table, Upload, UploadProps } from "antd";
 import AddEditPersonnel from "./components/addEditPersonnel";
-import { DeletePersonnelListApi, GetPersonnelListApi,  GetPersonnelByLeagueIdApi, GetDownloadTemplate } from "./common/services";
+import { DeletePersonnelListApi, GetPersonnelListApi,  GetPersonnelByLeagueIdApi, GetDownloadTemplate, OutLeagueApi } from "./common/services";
 import { UploadOutlined } from "@ant-design/icons";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { getMatchList } from "@/store/match";
@@ -128,14 +128,17 @@ const Personnel = () => {
     {
       title: "操作",
       key: "action",
-      render: (_, record) => (
+      render: (_, record:any) => (
         <Space size="middle">
+           {
+            record.isOut===0?<Popconfirm title="警告" description="是否退赛？" onConfirm={() => handleRetired(record.id,record.leagueId)}>
+            <a type="primary">退赛</a>
+          </Popconfirm>:<a style={{pointerEvents: 'none'}}>已退赛</a>
+          }
           <a onClick={() => handleEdit(record.id)}>编辑</a>
-          {/* <a onClick={() => handleDelate(record)}>删除</a> */}
           <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.id)}>
-            {/* <Button danger>删除</Button> */}
             <a type="primary">删除</a>
-          </Popconfirm>
+          </Popconfirm>  
         </Space>
       ),
     },
@@ -209,6 +212,18 @@ const Personnel = () => {
       console.log(error)
     }
  
+  }
+  const handleRetired=async(id:number,leagueId:number)=>{
+    try{
+       const {status}=await OutLeagueApi({playerId:id,leagueId})
+       if(status===200){
+        message.success('退赛成功')
+        handleGetPersonnelList(pagination.current, pagination.pageSize);
+       }
+
+    }catch(error){
+      console.log(error)
+    }
   }
 
 
