@@ -131,7 +131,7 @@ const Personnel = () => {
       render: (_, record:any) => (
         <Space size="middle">
            {
-            record.isOut===0?<Popconfirm title="警告" description="是否退赛？" onConfirm={() => handleRetired(record.id,record.leagueId)}>
+            record.isOut===1?<Popconfirm title="警告" description="是否退赛？" onConfirm={() => handleRetired(record.id,record.leagueId)}>
             <a type="primary">退赛</a>
           </Popconfirm>:<a style={{pointerEvents: 'none'}}>已退赛</a>
           }

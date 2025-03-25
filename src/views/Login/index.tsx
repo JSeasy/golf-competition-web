@@ -83,9 +83,12 @@ const Login: React.FC = () => {
         const { data, status, msg } = await LoginApi(params);
 
         if (status === 200) {
+          if(data.role!==16626298){
+            message.error("您没有权限访问该系统！");
+            return;
+          }
           localStorage.setItem('userId', data.id);
           getCaptcha();
-          console.log(data,'---')
           dispatch(setLogin(data.token));
           // navigate('/home');
         } else {
