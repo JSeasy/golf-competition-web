@@ -123,6 +123,7 @@ const AddEditMatch=({ isMatchVisible,id, title,  handleUpdateVisible }: TProps)=
           name="formProgram"
           labelCol={{ span: 5 }}
           wrapperCol={{ span: 19 }}
+          initialValues={{ leagueType: 1 }}
           autoComplete="off">
           <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入赛事名称' }]}>
             <Input />
