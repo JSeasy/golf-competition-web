@@ -6,6 +6,7 @@ import { UserOutlined, LockOutlined, PhoneOutlined } from '@ant-design/icons';
 import './index.css';
 import { UpdateForgetPassApi } from "./common/index";
 import { encryptAES, decryptAES } from '@/utils/aes';
+import { throttle } from '@/utils/throttle';
 
 const ResetPassWord = () => {
 
@@ -53,7 +54,7 @@ const ResetPassWord = () => {
     };
 
     //点击确定重置
-    const handleClickLogin = useCallback(
+    const handleClickLogin = throttle(useCallback(
         async ({ password }: any) => {
             try {
                 const params = {
@@ -62,12 +63,15 @@ const ResetPassWord = () => {
                 }
 
                 const { status, msg } = await UpdateForgetPassApi(params)
+                if (status! == 200) {
+                    return message.error(msg)
+                }
             } catch {
 
             }
         },
         [dispatch, navigate]
-    )
+    ), 1000)
 
     return <div className="app-container"
         onTouchStart={handleTouchStart}

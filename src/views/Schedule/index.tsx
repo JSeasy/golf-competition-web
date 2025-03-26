@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, message, Popconfirm, Select, Space, Table } from "antd";
 import AddEditSchedule from "./components/addEditSchedule";
 import { DeleteScheduleListApi, GetScheduleListApi, GetLockScheduleApi } from "./common/services";
@@ -12,7 +12,7 @@ const Schedule = () => {
   const [title, setTitle] = useState<string>("创建赛程");
   const [isScheduleVisible, setIsScheduleVisible] = useState<boolean>(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
-  const [currentId, setCurrentId] = useState<number>(NaN)
+  const [currentId, setCurrentId] = useState<any>(NaN)
   const navigate = useNavigate();
   const [pagination, setPagination] = useState({
     current: 1,
@@ -176,7 +176,7 @@ const Schedule = () => {
     setSelectedRowKeys(selectedRowKeys);
   };
 
-  const rowSelection = {
+  const rowSelection: any = {
     selectedRowKeys,
     onChange: onSelectChange,
   };
