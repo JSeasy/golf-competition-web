@@ -39,7 +39,7 @@ const MobilePhoneFun = () => {
     const getScheduleIdListFun = async () => {
         try {
             const { status, data, msg } = await GetScheduleIdListApi({
-                scheduleId: '7',
+                scheduleId: scheduleId ? scheduleId : '7',
             });
             if (status !== 200) {
                 return message.error(msg);
@@ -72,7 +72,7 @@ const MobilePhoneFun = () => {
                     leagueId: leagueId ? leagueId : 5,
                     role: 26263443,
                     status: 0,
-                    scheduleId: scheduleId | 1
+                    scheduleId: scheduleId ? scheduleId : 1
                 }
 
                 const { data, status, msg } = await SetGolfAccounts(params)
@@ -125,9 +125,16 @@ const MobilePhoneFun = () => {
                             <Input prefix={<PhoneOutlined className="site-form-item-icon" />} size="large" placeholder="手机号" />
                         </Form.Item>
                         <Form.Item>
-                            <Button type="primary" htmlType="submit" size="large" className="submit-btn">
-                                确定
-                            </Button>
+                            <div className="submit-btn">
+                                <Button type="primary" htmlType="submit" size="large" >
+                                    注册
+                                </Button>
+                                <a onClick={() => {
+                                    navigate('/forgetPassWord', {
+                                        state: { scheduleId: scheduleId },
+                                    });
+                                }}>忘记密码</a>
+                            </div>
                         </Form.Item>
                     </Form>
                 </div>

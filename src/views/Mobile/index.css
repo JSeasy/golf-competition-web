@@ -23,6 +23,7 @@ html {
             width: 9rem;
             height: 2rem;
             background: #444243;
+            color: white;
             border-radius: 10px;
             display: flex;
             align-items: center;
@@ -42,7 +43,7 @@ html {
             width: 80%;
         }
 
-        .ant-form-item{
+        .ant-form-item {
             margin-top: 2.5rem;
         }
     }
@@ -67,13 +68,19 @@ html {
     position: fixed;
     right: 3rem;
     bottom: 3rem;
-    padding: 0.8rem 1.5rem;
-    font-size: 1.2rem;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
+
+    button {
+        padding: 0.8rem 1.5rem;
+        font-size: 1.2rem;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    a{
+        margin-left: 2rem;
+    }
 }
 
 .button:hover {

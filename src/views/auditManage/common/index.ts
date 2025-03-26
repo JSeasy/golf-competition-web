@@ -17,7 +17,7 @@ export const GetScheduleIdListApi = (params: { scheduleId: string }): Promise<an
 }
 
 /**
-* @description 查询赛程数据
+* @description 修改审核管理列表
 */
 export const UpdateAuditListApi = (params: { scheduleId: string }): Promise<any> => {
     return Post('/accounts/update', { params })

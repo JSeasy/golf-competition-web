@@ -9,7 +9,7 @@ export const GetScheduleIdListApi = (params: { scheduleId: string }): Promise<an
 }
 
 /**
-* @description 新增赛程数据
+* @description 注册用户接口
 */
 export const SetGolfAccounts = (params: any): Promise<any> => {
     return Post('/accounts/add', { params })

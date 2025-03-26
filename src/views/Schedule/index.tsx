@@ -96,7 +96,7 @@ const Schedule = () => {
           }
           <a onClick={() => {
             navigate('/mobilePhone', {
-              state: { leagueId: record.leagueId },
+              state: { leagueId: record.leagueId, scheduleId: record.id },
             });
           }}>注册</a>
 

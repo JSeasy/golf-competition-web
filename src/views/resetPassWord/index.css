@@ -1,0 +1,88 @@
+/* 设置根元素字体大小，用于 rem 单位 */
+html {
+    font-size: 16px;
+}
+
+.app-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: white;
+
+    .headerDiv {
+        height: 3rem;
+        width: 100%;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+
+        div {
+            width: 9rem;
+            height: 2rem;
+            background: #444243;
+            border-radius: 10px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+    }
+
+    .contaion {
+        flex: 1;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+
+        .structure {
+            margin-top: 5rem;
+            width: 80%;
+        }
+
+        .ant-form-item {
+            margin-top: 2.5rem;
+        }
+    }
+}
+
+
+
+.title {
+    font-size: 2rem;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.description {
+    font-size: 1.2rem;
+    color: #666;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.submit-btn {
+    position: fixed;
+    right: 3rem;
+    bottom: 3rem;
+
+    button {
+        padding: 0.8rem 1.5rem;
+        font-size: 1.2rem;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    a{
+        margin-left: 2rem;
+    }
+}
+
+.button:hover {
+    background-color: #0056b3;
+}
