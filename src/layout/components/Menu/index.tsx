@@ -88,7 +88,10 @@ const LayoutMenu = () => {
           path: "/statistics",
           label: "大屏展示",
         },
-
+        {
+          path: "/auditManage",
+          label: "审核管理",
+        },
       ];
       setMenuList(deepLooFloat(data));
       setLoading(false);

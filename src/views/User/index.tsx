@@ -45,7 +45,7 @@ const User = () => {
       dataIndex: "leagueName",
       key: "leagueName",
     },
-    
+
     {
       title: "所属组别",
       dataIndex: "groupName",
@@ -84,36 +84,36 @@ const User = () => {
   }, []);
 
   // 获取用户数据
-  const handleGetUserList = async (pageNum:number,pageSize:number) => {
+  const handleGetUserList = async (pageNum: number, pageSize: number) => {
     try {
       setLoading(true);
       const { data } = await GetUserListApi({
         pageNum,// 当前页码，从1开始 
         pageSize, // 每页显示记录数
       });
-      let decryptedList: any= [];
+      let decryptedList: any = [];
 
       for (const item of data.list) {
         const decryptedUserName = await decryptAES(item.userName);
-          decryptedList.push({ ...item, userName: decryptedUserName });
+        decryptedList.push({ ...item, userName: decryptedUserName });
       }
       setDataSource(decryptedList);
       setPagination({
         current: data.pageNum,
         pageSize: data.pageSize,
-        total:data.total
+        total: data.total
       })
       setLoading(false);
     } catch (error) {
-      console.log(error,'999');
+      console.log(error, '999');
     }
   };
 
-    // 分页
-    const handleTableChange = (pagination:any) => {
-      handleGetUserList(pagination.current, pagination.pageSize);
-      setPagination(pagination);
-    };
+  // 分页
+  const handleTableChange = (pagination: any) => {
+    handleGetUserList(pagination.current, pagination.pageSize);
+    setPagination(pagination);
+  };
 
   // 新建用户
   const handleCreatUser = () => {
@@ -129,27 +129,27 @@ const User = () => {
   };
 
   // 編輯
-  const handleEdit=(id:number)=>{
+  const handleEdit = (id: number) => {
     setTitle("编辑用户");
     setCurrentId(id)
     setIsUserVisible(true);
   }
 
   // 刪除
-  const handleDelate=async(id:number)=>{
+  const handleDelate = async (id: number) => {
     // console.log(selectedRowKeys,'---')
-    try{
-       await DeleteUserListApi([id])
-       message.success('删除成功')
-       handleGetUserList(pagination.current, pagination.pageSize);
-    }catch(error){
+    try {
+      await DeleteUserListApi([id])
+      message.success('删除成功')
+      handleGetUserList(pagination.current, pagination.pageSize);
+    } catch (error) {
       console.log(error)
     }
- 
+
   }
 
 
- 
+
 
   const onSelectChange = (selectedRowKeys: string[]) => {
     setSelectedRowKeys(selectedRowKeys);

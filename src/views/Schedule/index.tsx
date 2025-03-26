@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Button, message, Popconfirm, Select, Space, Table } from "antd";
 import AddEditSchedule from "./components/addEditSchedule";
-import { DeleteScheduleListApi, GetScheduleListApi ,GetLockScheduleApi} from "./common/services";
+import { DeleteScheduleListApi, GetScheduleListApi, GetLockScheduleApi } from "./common/services";
 import { Link } from "react-router-dom";
+import { useNavigate } from 'react-router-dom';
 
 
 const Schedule = () => {
@@ -12,6 +13,7 @@ const Schedule = () => {
   const [isScheduleVisible, setIsScheduleVisible] = useState<boolean>(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
   const [currentId, setCurrentId] = useState<number>(NaN)
+  const navigate = useNavigate();
   const [pagination, setPagination] = useState({
     current: 1,
     pageSize: 10,
@@ -67,7 +69,7 @@ const Schedule = () => {
     //   dataIndex: 'endTime',
     //   key: 'endTime',
     // },
- 
+
     // {
     //   title: '赛程状态',
     //   key: 'status',
@@ -81,22 +83,26 @@ const Schedule = () => {
     {
       title: "操作",
       key: "action",
-      render: (_, record) => (
+      render: (_: any, record: any) => (
         <Space size="middle">
-          <Link  to={`/sort/${record.id}`}>编辑人员出场顺序</Link>
-          <Link  to={`/hole/${record.id}/${record.leagueId}/${record.courseId}`}>进入球洞管理</Link>
+          <Link to={`/sort/${record.id}`}>编辑人员出场顺序</Link>
+          <Link to={`/hole/${record.id}/${record.leagueId}/${record.courseId}`}>进入球洞管理</Link>
           <a onClick={() => handleEdit(record.id)}>编辑</a>
           <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.id)}>
             <a type="primary">删除</a>
           </Popconfirm>
           {
-            record.isLock===1?<a  onClick={() => handleIsLocking(record.id,0)}>锁定</a>:<a onClick={() => handleIsLocking(record.id,1)}>解除锁定</a>
+            record.isLock === 1 ? <a onClick={() => handleIsLocking(record.id, 0)}>锁定</a> : <a onClick={() => handleIsLocking(record.id, 1)}>解除锁定</a>
           }
-          
-          
+          <a onClick={() => {
+            navigate('/mobilePhone', {
+              state: { leagueId: record.leagueId },
+            });
+          }}>注册</a>
+
         </Space>
       ),
-    }, 
+    },
   ];
 
   // 获取赛程数据
@@ -105,7 +111,7 @@ const Schedule = () => {
   }, []);
 
   // 获取赛程数据
-  const handleGetScheduleList = async (pageNum:number,pageSize:number) => {
+  const handleGetScheduleList = async (pageNum: number, pageSize: number) => {
     try {
       setLoading(true);
       const { data } = await GetScheduleListApi({
@@ -116,7 +122,7 @@ const Schedule = () => {
       setPagination({
         current: data.pageNum,
         pageSize: data.pageSize,
-        total:data.total
+        total: data.total
       })
       setLoading(false);
     } catch (error) {
@@ -124,11 +130,11 @@ const Schedule = () => {
     }
   };
 
-    // 分页
-    const handleTableChange = (pagination:any) => {
-      handleGetScheduleList(pagination.current, pagination.pageSize);
-      setPagination(pagination);
-    };
+  // 分页
+  const handleTableChange = (pagination: any) => {
+    handleGetScheduleList(pagination.current, pagination.pageSize);
+    setPagination(pagination);
+  };
 
   // 新建赛程
   const handleCreatSchedule = () => {
@@ -144,27 +150,27 @@ const Schedule = () => {
   };
 
   // 編輯
-  const handleEdit=(id:number)=>{
+  const handleEdit = (id: number) => {
     setTitle("编辑赛程");
     setCurrentId(id)
     setIsScheduleVisible(true);
   }
 
   // 刪除
-  const handleDelate=async(id:number)=>{
+  const handleDelate = async (id: number) => {
     // console.log(selectedRowKeys,'---')
-    try{
-       await DeleteScheduleListApi([id])
-       message.success('删除成功')
-       handleGetScheduleList(pagination.current, pagination.pageSize);
-    }catch(error){
+    try {
+      await DeleteScheduleListApi([id])
+      message.success('删除成功')
+      handleGetScheduleList(pagination.current, pagination.pageSize);
+    } catch (error) {
       console.log(error)
     }
- 
+
   }
 
 
- 
+
 
   const onSelectChange = (selectedRowKeys: string[]) => {
     setSelectedRowKeys(selectedRowKeys);
@@ -175,12 +181,12 @@ const Schedule = () => {
     onChange: onSelectChange,
   };
 
-  
 
-  const handleIsLocking=async(id:number,isLock:number)=>{
-    const {status}=await GetLockScheduleApi({id,isLock})
-    if(status===200){
-      isLock===0?message.success('锁定成功'):message.success('解锁成功')
+
+  const handleIsLocking = async (id: number, isLock: number) => {
+    const { status } = await GetLockScheduleApi({ id, isLock })
+    if (status === 200) {
+      isLock === 0 ? message.success('锁定成功') : message.success('解锁成功')
       handleGetScheduleList(pagination.current, pagination.pageSize);
     }
   }

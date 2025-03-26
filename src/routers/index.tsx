@@ -63,6 +63,10 @@ export const rootRouter=[
     element:lazyLoad(React.lazy(()=>import('@/views/Statistics/components/Detail'))),
   },
   {
+    path:"/mobilePhone",
+    element:lazyLoad(React.lazy(()=>import('@/views/Mobile/index'))),
+  },
+  {
     path:"*",
     element:<Navigate to="/404"/>
   },
