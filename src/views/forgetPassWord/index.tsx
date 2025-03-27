@@ -6,6 +6,7 @@ import { UserOutlined, LockOutlined, PhoneOutlined } from '@ant-design/icons';
 import './index.css';
 import { GetAccountsValidate } from "./common/index";
 import { encryptAES } from '@/utils/aes';
+import { throttle } from '@/utils/throttle';
 
 const ForgetPassWord = () => {
 
@@ -28,7 +29,7 @@ const ForgetPassWord = () => {
         console.log('Touch ended');
     };
 
-    const handleClickLogin = useCallback(
+    const handleClickLogin = throttle(useCallback(
         async ({ phoneNumber }: any) => {
             try {
                 const params = {
@@ -50,7 +51,7 @@ const ForgetPassWord = () => {
             }
         },
         [dispatch, navigate]
-    )
+    ), 1000)
 
     return <div className="app-container"
         onTouchStart={handleTouchStart}

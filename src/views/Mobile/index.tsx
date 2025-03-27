@@ -6,6 +6,7 @@ import { UserOutlined, LockOutlined, PhoneOutlined } from '@ant-design/icons';
 import './index.css';
 import { GetScheduleIdListApi, SetGolfAccounts } from "./common/services";
 import { encryptAES } from '@/utils/aes';
+import { throttle } from '@/utils/throttle'
 
 const MobilePhoneFun = () => {
 
@@ -60,7 +61,7 @@ const MobilePhoneFun = () => {
     }, [])
 
     //点击确定注册
-    const handleClickLogin = useCallback(
+    const handleClickLogin = throttle(useCallback(
         async ({ groups, userName, password, phoneNumber }: any) => {
             console.log(groups, userName, password, phoneNumber);
             try {
@@ -86,7 +87,7 @@ const MobilePhoneFun = () => {
             }
         },
         [dispatch, navigate]
-    )
+    ), 1000)
 
     return (
         <div className="app-container"
