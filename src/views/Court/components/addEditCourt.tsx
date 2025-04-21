@@ -89,8 +89,8 @@ const AddEditCourt=({ isCourtVisible,id, title,  handleUpdateVisible }: TProps)=
         <Form
           form={proCourtForm}
           name="formProgram"
-          labelCol={{ span: 5 }}
-          wrapperCol={{ span: 19 }}
+          labelCol={{ span: 8 }}
+          wrapperCol={{ span: 22 }}
           autoComplete="off">
           <Form.Item label="名称" name="name" rules={[{ required: true, message: '请输入球场名称' }]}>
             <Input />
@@ -115,10 +115,10 @@ const AddEditCourt=({ isCourtVisible,id, title,  handleUpdateVisible }: TProps)=
           <Form.Item label="总标准杆数" name="par"  >
             <Input />
           </Form.Item>
-          <Form.Item label="左下角经纬度" name="leftLongitude"  >
+          <Form.Item label="左下角经纬度(lon,lat)" name="leftLongitude"  rules={[{ required: true, message: "请输入左下角经纬度" }]}>
             <Input />
           </Form.Item>
-          <Form.Item label="右上角经纬度" name="rightLongitude"  >
+          <Form.Item label="右上角经纬度(lon,lat)" name="rightLongitude"  rules={[{ required: true, message: "请输入右上角经纬度" }]}>
             <Input />
           </Form.Item>
           <Form.Item label="备注" name="remark">

@@ -59,6 +59,8 @@ const AddEditSchedule = ({
   const [scheduleList, setScheduleList] = useState([]);
   const [api, contextHolder] = notification.useNotification();
   const [modalWidth, setModalWidth] = useState(600);
+  const [personnelGroupList, setPersonnelGroupList] = useState([]);//从网页获取到的人员及分组
+  const [playerEnNameList, setplayerEnNameList] = useState([]);//记录球员的英文名和id
   const dispatch = useAppDispatch();
   const userStore = useAppSelector((state) => state.match);
 
@@ -90,6 +92,37 @@ const AddEditSchedule = ({
       console.log(error);
     }
   };
+
+  // 自动创建分组信息
+  // const handleAutomaticallyGroups=()=>{
+  //   // 转换函数
+  //   const nameToIdMap:any = {};
+  //   playerEnNameList.forEach(item => {
+  //     const name = item.enName.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  //     nameToIdMap[name] = item.id;
+  //   });
+
+  //   let globalOrder = 1;
+
+  //   const result:any = personnelGroupList.map((groupObj,index) => {
+  //     const playerIds = groupObj.players.map(player => {
+  //       const cleanName = player.name.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+  //       console.log(nameToIdMap,cleanName,'0000000')
+  //       const playerId = nameToIdMap[cleanName] || null;
+
+  //       return {
+  //         playerId,
+  //         orderNum: globalOrder++ // 全局递增
+  //       };
+  //     });
+
+  //     return {
+  //       groupId: alphabetic[index].id,
+  //       playerIds
+  //     };
+  //   });
+  //   return result
+  // }
 
   const handleScheduleOk = async (value: any) => {
     const startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
@@ -172,6 +205,21 @@ const AddEditSchedule = ({
     handleGetSelectByLeagueId(value);
     setOptions(handleLabel(playerRes.data.list));
     setPlayerList(handleLabel(playerRes.data.list));
+  //   const arr2: {
+  //     id: number;
+  //     enName: string;
+  // }[]=[]
+  //   for(let i=0;i<playerRes.data.list.length;i++){
+  //    const obj:{
+  //     id: number;
+  //     enName: string;
+  //    }={
+  //      id:playerRes.data.list[i].id,
+  //      enName:playerRes.data.list[i].enName.replace(" ", ", "),
+  //    }
+  //    arr2.push(obj)
+  //   }
+  //   setplayerEnNameList(arr2)
     setAlphabetic(groupRes.data.list);
     const length = groupRes.data.list.length;
     const arr = Array.from({ length }, () => []);
@@ -283,6 +331,7 @@ const AddEditSchedule = ({
     });
     if (status === 200) {
       setCourtList(handleLabel(data));
+      setPersonnelGroupList(JSON.parse(data[0].remark))
     }
   };
 

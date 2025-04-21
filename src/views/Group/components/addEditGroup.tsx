@@ -48,7 +48,7 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
 
     // 创建/编辑 确定
     const handleGroupOk=async(value:any)=>{
-      let entryTime=value.entryTime.format('HH:mm:ss');
+      const entryTime=value.entryTime.format('HH:mm:ss');
       if(!value.order){
         value.order=1
       }

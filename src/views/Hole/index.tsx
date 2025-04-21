@@ -61,12 +61,11 @@ const Hole = () => {
       dataIndex: "par",
       key: "par",
     },
-    
-    // {
-    //   title: "标准码数",
-    //   dataIndex: "teeToGreenDistance",
-    //   key: "teeToGreenDistance",
-    // },
+    {
+      title: "标准码数",
+      dataIndex: "teeToGreenDistance",
+      key: "teeToGreenDistance",
+    },
 
     {
       title: "难度等级",

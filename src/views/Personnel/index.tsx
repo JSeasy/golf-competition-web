@@ -20,7 +20,7 @@ const Personnel = () => {
   const [fileList, setFileList] = useState();
   const [pagination, setPagination] = useState({
     current: 1,
-    pageSize: 10,
+    pageSize: 200,
     total: 0,
   });
   const [loading, setLoading] = useState(false);

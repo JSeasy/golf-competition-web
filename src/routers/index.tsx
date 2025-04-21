@@ -75,6 +75,14 @@ export const rootRouter=[
     element:lazyLoad(React.lazy(()=>import('@/views/resetPassWord/index'))),
   },
   {
+    path:"/rankingsStatistics",
+    element:lazyLoad(React.lazy(()=>import('@/views/Rankings/index'))),
+  },
+  {
+    path:"/rankings",
+    element:lazyLoad(React.lazy(()=>import('@/views/Rankings/components/Rankings'))),
+  },
+  {
     path:"*",
     element:<Navigate to="/404"/>
   },

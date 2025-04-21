@@ -89,6 +89,10 @@ const LayoutMenu = () => {
           label: "大屏展示",
         },
         {
+          path: "/rankingsStatistics",
+          label: "排行榜",
+        },
+        {
           path: "/auditManage",
           label: "审核管理",
         },
