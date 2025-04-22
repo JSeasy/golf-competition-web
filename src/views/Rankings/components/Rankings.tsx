@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GetPlayerAllDataApi } from "../common/services";
 import "./Ranking.less";
@@ -17,8 +17,8 @@ const Rankings = () => {
   const [tatalPage, setTatalPage] = useState(1);
   const [pageNum, setPageNum] = useState(1);
   const { leagueId, scheduleId, row } = location.state || {};
-  const [idSortFlag, setIdSortFlag] = useState(false)
-  const [gradeSortFlag, setGradeSortFlag] = useState(false)
+  const idSortFlag = useRef(true)
+  const gradeSortFlag = useRef(true)
   const [gradeSortCut, setGradeSortCut] = useState(true)
   const [rankingList, setRankingList] = useState<any>([])
   const [stickyRows, setStickyRows] = useState<{ [playerId: number]: boolean }>({});
@@ -27,6 +27,7 @@ const Rankings = () => {
   const [groupFlag, setGroupFlag] = useState(false);
   const [groupId, setGroupId] = useState(null)
   const [refurbish, setRefurbish] = useState(5000)
+  const [sortRule, setSortRule] = useState('排名')
 
   const [topFloatList, setTopFloatList] = useState<any>([])
 
@@ -41,12 +42,17 @@ const Rankings = () => {
         scheduleId: scheduleId,
       });
       if (status === 200) {
-        console.log(data);
 
         // data["list"] = data.pageInfo.list;
         setDataList(data.playerAllData);
-        setRankingList(data.playerAllData)
-        setTatalPage(data.pageInfo.totalItems);
+        // setRankingList(dataListRanking(data.playerAllData))
+        // setTatalPage(data.pageInfo.totalItems);
+
+        if (sortRule == '排名') {
+          setRankingList(dataListRanking(data.playerAllData))
+        } else if (sortRule == '组') {
+          setRankingList(dataListGrade(data.playerAllData))
+        }
       }
     } catch (error) {
       console.log(error);
@@ -55,63 +61,70 @@ const Rankings = () => {
 
   //排名排序
   const dateListIdSortFun = () => {
-    setGradeSortCut(true)
-    setRankingList((prevDataList: any) => {
-      if (!Array.isArray(prevDataList)) {
-        console.error('prevDataList 不是数组类型');
-        return prevDataList;
-      }
-      // 复制一份原数组，避免直接修改原数组
-      // 根据 isAscending 状态决定排序方式
-      const sortedData = [...prevDataList].sort((a, b) => {
-        const rankA = a.leagueRank;
-        const rankB = b.leagueRank;
+    // setGradeSortCut(true)
+    idSortFlag.current = !idSortFlag.current
 
-        // 如果 a 的 leagueRank 为 null，b 的 leagueRank 不为 null，将 a 排在 b 后面
-        if (rankA === null && rankB !== null) {
-          return 1;
-        }
-        // 如果 b 的 leagueRank 为 null，a 的 leagueRank 不为 null，将 b 排在 a 后面
-        if (rankB === null && rankA !== null) {
-          return -1;
-        }
-        // 如果 a 和 b 的 leagueRank 都为 null，保持相对顺序
-        if (rankA === null && rankB === null) {
-          return 0;
-        }
-
-        // 正常排序逻辑
-        if (idSortFlag) {
-          return rankA - rankB;
-        } else {
-          return rankB - rankA;
-        }
-      });
-      // 切换排序顺序
-      setIdSortFlag(!idSortFlag);
-      return sortedData;
-    });
+    setSortRule('排名')
+    setRankingList(dataListRanking(rankingList))
   };
+
+  const dataListRanking = (data: any) => {
+
+    // 复制一份原数组，避免直接修改原数组
+    // 根据 isAscending 状态决定排序方式
+    const sortedData = [...data].sort((a, b) => {
+      const rankA = a.leagueRank;
+      const rankB = b.leagueRank;
+
+      // 如果 a 的 leagueRank 为 null，b 的 leagueRank 不为 null，将 a 排在 b 后面
+      if (rankA === null && rankB !== null) {
+        return 1;
+      }
+      // 如果 b 的 leagueRank 为 null，a 的 leagueRank 不为 null，将 b 排在 a 后面
+      if (rankB === null && rankA !== null) {
+        return -1;
+      }
+      // 如果 a 和 b 的 leagueRank 都为 null，保持相对顺序
+      if (rankA === null && rankB === null) {
+        return 0;
+      }
+
+      // 正常排序逻辑
+      if (idSortFlag.current) {
+        return rankA - rankB;
+      } else {
+        return rankB - rankA;
+      }
+    });
+
+    // 切换排序顺序
+    return sortedData
+  }
+
   //组排序
   const dateListgradeSortFun = () => {
-    setGradeSortCut(false)
-    setRankingList((prevDataList: any) => {
-      if (!Array.isArray(prevDataList)) {
-        console.error('prevDataList 不是数组类型');
-        return prevDataList
+    // setGradeSortCut(false)
+    gradeSortFlag.current = !gradeSortFlag.current;
+    setSortRule('组')
+    setRankingList(dataListGrade(rankingList))
+    // 切换排序顺序
+  }
+
+  const dataListGrade = (data: any) => {
+    if (!Array.isArray(data)) {
+      console.error('prevDataList 不是数组类型');
+      return data
+    }
+    // 复制一份原数组，避免直接修改原数组
+    const sortedData = [...data].sort((a, b) => {
+      if (gradeSortFlag.current) {
+        return a.groupId - b.groupId;
+      } else {
+        return b.groupId - a.groupId;
       }
-      // 复制一份原数组，避免直接修改原数组
-      const sortedData = [...prevDataList].sort((a, b) => {
-        if (gradeSortFlag) {
-          return b.groupId - a.groupId;
-        } else {
-          return a.groupId - b.groupId;
-        }
-      });
-      // 切换排序顺序
-      setGradeSortFlag(!gradeSortFlag);
-      return sortedData;
     });
+    return sortedData;
+
   }
 
   //吸顶动画
@@ -153,7 +166,11 @@ const Rankings = () => {
       const topRow = newList.splice(topRowIndex, 1)[0];
       newList.splice(originalIndex, 0, topRow);
     }
-    setRankingList(newList);
+    if (sortRule == '排名') {
+      setRankingList(dataListRanking(newList))
+    } else if (sortRule == '组') {
+      setRankingList(dataListGrade(newList))
+    }
   };
 
   const handleGroupFlagChange = (newFlag: any) => {
@@ -169,7 +186,7 @@ const Rankings = () => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [refurbish])
+  }, [refurbish, sortRule])
 
   return (
     <>
@@ -182,8 +199,10 @@ const Rankings = () => {
                   <tr>
                     <th style={{ height: "80px" }} rowSpan={2}>
                       <div className="top-refresh">
+                        <Button onClick={handleGetDataList}>手动刷新</Button>
                         <Select
                           style={{ width: '80px' }}
+                          defaultValue={'5s'}
                           options={[
                             { value: '3000', label: '3s' },
                             { value: '5000', label: '5s' },

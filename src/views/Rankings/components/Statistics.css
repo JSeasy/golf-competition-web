@@ -88,8 +88,12 @@ body {
 
     .top-refresh {
       position: absolute;
-      left: 40px;
+      left: 20px;
       bottom: 20px;
+
+      button {
+        margin-right: 10px;
+      }
     }
   }
 
