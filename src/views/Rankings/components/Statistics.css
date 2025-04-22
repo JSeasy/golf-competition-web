@@ -85,11 +85,17 @@ body {
         margin-right: 10px;
       }
     }
+
+    .top-refresh {
+      position: absolute;
+      left: 40px;
+      bottom: 20px;
+    }
   }
 
   tbody {
     display: block;
-    height:100% !important;
+    height: 100% !important;
     overflow-y: auto;
 
     tr {

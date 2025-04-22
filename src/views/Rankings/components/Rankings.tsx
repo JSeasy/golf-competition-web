@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GetPlayerAllDataApi } from "../common/services";
 import "./Ranking.less";
-import { Button } from "antd";
+import { Button, Select } from "antd";
 import {
   VerticalAlignTopOutlined,
   VerticalAlignMiddleOutlined
@@ -26,6 +26,7 @@ const Rankings = () => {
   const [stickyColumnIndex, setStickyColumnIndex] = useState(null);
   const [groupFlag, setGroupFlag] = useState(false);
   const [groupId, setGroupId] = useState(null)
+  const [refurbish, setRefurbish] = useState(5000)
 
   const [topFloatList, setTopFloatList] = useState<any>([])
 
@@ -159,16 +160,40 @@ const Rankings = () => {
     setGroupFlag(newFlag);
   };
 
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      handleGetDataList();
+    }, refurbish);
+
+    // 组件卸载时清除定时器
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [refurbish])
+
   return (
     <>
-      <div className="flex flex-col items-center justify-center" style={{height: '97%'}}>
-        <div style={{ padding: "10px 20px", boxSizing: "border-box" ,height: '100%'}}>
+      <div className="flex flex-col items-center justify-center" style={{ height: '97%' }}>
+        <div style={{ padding: "10px 20px", boxSizing: "border-box", height: '100%' }}>
           <div className="statistical-content">
             <div className="statistical-rankings">
               <table className="statistics-table rankingListDiv">
                 <thead>
                   <tr>
                     <th style={{ height: "80px" }} rowSpan={2}>
+                      <div className="top-refresh">
+                        <Select
+                          style={{ width: '80px' }}
+                          options={[
+                            { value: '3000', label: '3s' },
+                            { value: '5000', label: '5s' },
+                            { value: '10000', label: '10s' }
+                          ]}
+                          onChange={(value) => {
+                            setRefurbish(value)
+                          }}
+                        />
+                      </div>
                       排行榜
                       <div className="top-sort">
                         <Button onClick={dateListIdSortFun}>排名排序</Button>
@@ -221,7 +246,7 @@ const Rankings = () => {
                                     </span>
                                   </span>
                                 }
-                                <span style={{ float: "right", color: "rgb(8 152 19)" }}
+                                <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
                                   onClick={(event) => {
                                     event.stopPropagation()
                                   }}
@@ -281,7 +306,7 @@ const Rankings = () => {
                               </span>
                             </span>
                           }
-                          <span style={{ float: "right", color: "rgb(8 152 19)" }}
+                          <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
                             onClick={(event) => {
                               event.stopPropagation()
                             }}
