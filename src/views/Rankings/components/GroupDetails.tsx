@@ -1,8 +1,178 @@
+
+import { Button, Carousel, Drawer } from "antd";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { GetPerformanceApi ,GetPerformanceTitleApi} from "../common/services";
+import "./Statistics.css";
+
+
 const GroupDetails = () => {
+  const navigate = useNavigate();
+  const [dataList, setDataList] = useState<any>();
+  const [standardData,setStandardData] = useState<any>();
+  const location = useLocation();
+  const [pageNum, setPageNum] = useState(1);
+  const { leagueId, scheduleId ,row} = location.state || {};
+  const [open, setOpen] = useState(true);
+
+
+  useEffect(() => {
+    if (!leagueId || !scheduleId) {
+      navigate("/statistics");
+    }
+    handleGetStandardData()
+    handleGetDataList();
+
+  }, []);
+
+  
+  // 获取18洞的标准杆数据
+  const handleGetStandardData = async () => {
+    try {
+      const { status, data } = await GetPerformanceTitleApi({
+        leagueId: leagueId,
+        scheduleId: scheduleId,
+      });
+      if (status === 200) {
+        data.map=Object.values(data.map)
+        setStandardData(data);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  const handleGetDataList = async () => {
+    try {
+      const { status, data } = await GetPerformanceApi({
+        leagueId: leagueId,
+        scheduleId: scheduleId,
+       groupId:313,
+      });
+      if (status === 200) {
+        const newDataList = data.map((item: any) => {
+          return {
+            ...item,
+            map:Object.values(item.map),
+          };
+        })
+        setDataList(newDataList);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+
+
+
+
+  const onClose = () => {
+    setOpen(false);
+  };
+
+  
   return (
-    <div className="flex flex-col items-center justify-center">
-      <h1 className="text-2xl font-bold mb-4">展示分组</h1>
-    </div>
-  )
-}
+    <>
+      <div style={{ padding: "20px", boxSizing: "border-box" }}>
+      <Drawer
+        title={''}
+        placement="right"
+        size={'large'}
+        onClose={onClose}
+        open={open}
+        width={1500}
+
+      >
+         <div className="statistical-content">
+          <div className="statistical-achievements">
+            <table className="statistics-table">
+              <thead>
+                <tr>
+                  <th rowSpan={2}>组</th>
+                  <th rowSpan={2}>球员</th>
+                  {standardData?.map.map((item: any, index: number) =>
+                    index < 9 ? <th key={index}>{index+1}</th> : null
+                  )}
+                  <th>OUT</th>
+                  {standardData?.map.map((item: any, index: number) =>
+                    index >= 9 ? <th key={index}>{index+1}</th> : null
+                  )}
+                  <th>IN</th>
+                  <th rowSpan={2}>当天成绩</th>
+                  <th rowSpan={2}>总成绩</th>
+                </tr>
+                <tr>
+                  {standardData?.map.map((item: any, index: number) =>
+                    index < 9 ? (
+                      <th className="holeNumber" key={index}>
+                        {item}
+                      </th>
+                    ) : null
+                  )}
+                  <th className="holeNumber">{standardData?.out}</th>
+                  {standardData?.map.map((item: any, index: number) =>
+                    index >= 9 ? (
+                      <th className="holeNumber" key={index}>
+                        {item}
+                      </th>
+                    ) : null
+                  )}
+                  <th className="holeNumber">{standardData?.in}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dataList && dataList.length > 0 ? (
+                  dataList.map((item: any, index: number) => {
+                    return (
+                      <tr key={index}>
+                        {index === 0 ? <td rowSpan={dataList.length} >
+                            {item.groupName}
+                          </td>:''}
+                         
+                      
+                        <td className="playerName">
+                          {item.playerName}
+                        
+                        </td>
+                        {item.map &&
+                          item.map.map((i: any, index1: number) =>
+                            index1 < 9 ? (
+                              <td className='holeScore' key={index1}>
+                                {i}
+                              </td>
+                            ) : null
+                          )}
+                        <td className="out-in">{item.out}</td>
+                        {item.map &&
+                          item.map.map((i: any, index1: number) =>
+                            index1 >= 9 ? (
+                              <td className='holeScore'  key={index1} >
+                                {i}
+                              </td>
+                            ) : null
+                          )}
+                        <td className="out-in">{item.in}</td>
+                        <td>{item.todayScore}</td>
+                        <td className="totalScore">{item.totalScore}</td>
+                      </tr>
+                    );
+                  })
+                ) : (
+                  <tr>
+                    <td colSpan={29}>暂无数据</td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </Drawer>
+       
+      </div>
+
+    </>
+  );
+};
+
 export default GroupDetails;

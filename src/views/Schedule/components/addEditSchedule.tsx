@@ -127,12 +127,13 @@ const AddEditSchedule = ({
   const handleScheduleOk = async (value: any) => {
     const startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
     const endTime = value.endTime?value.endTime.format("YYYY-MM-DD HH:mm:ss"):null;
-    const group1 = value.group.map((item: any) => {
-      console.log(item,'itemitemitem')
-      return { groupId: item.groupId, playerIds: item.playerIds };
+    const group1 = value.group.filter((item: any) => {
+      if(item.playerIds.length !== 0){
+        return { groupId: item.groupId, playerIds: item.playerIds };
+      }
     });
     let orderNum = 1;
-    
+    console.log(group1,'itemitemitem')
     const group = group1.map((group: any) => ({
       groupId: group.groupId,
       playerIds: group.playerIds.map((playerId:number) => ({
@@ -140,11 +141,12 @@ const AddEditSchedule = ({
         orderNum: orderNum++
       }))
     }));
-
+    console.log(group,'groupgroupgroup')
     const obj = id
       ? { gfSchedule: { ...value, id, startTime, endTime }, group }
       : { gfSchedule: { ...value, startTime, endTime }, group };
     delete obj.gfSchedule.group;
+
     try {
       const { status,data } = id
         ? await PostUpdateScheduleApi({ ...obj })
@@ -221,6 +223,7 @@ const AddEditSchedule = ({
   //   }
   //   setplayerEnNameList(arr2)
     setAlphabetic(groupRes.data.list);
+    console.log(JSON.stringify(groupRes.data.list) ,'{alphabetic[name]?.name}{alphabetic[name]?.name}');
     const length = groupRes.data.list.length;
     const arr = Array.from({ length }, () => []);
     setOptionsItem(arr);
@@ -251,18 +254,20 @@ const AddEditSchedule = ({
           : [],
       });
 
+
       setTimeout(() => {
         const arr1 = info.group.map((item) => {
           const a:any=[]
           item.playerIds.forEach((i)=>{a.push(i.playerId)})
           return a;
         });
-        const arr2 = arr1.map((group) =>
-          handleLabel(playerRes.data.list).filter((item) => {
+        const arr2 = arr1.map((group) =>{
+         return handleLabel(playerRes.data.list).filter((item) => {
             if (group.includes(item.value)) {
               return item;
             }
           })
+        }
         );
         setOptionsItem(arr2);
         const flatArray = arr2.flat();
@@ -454,47 +459,55 @@ const AddEditSchedule = ({
               </Form.Item>
             </div>
             <div style={{width:'500px',height:'400px',overflow:'auto'}}>
-              <Form.List name="group">
-                {(fields, { add, remove }) => (
-                  <>
-                    {fields.map(({ key, name, ...restField }) => (
-                      <Space
-                        key={key}
-                        style={{
-                          display: "flex",
-                          marginBottom: 8,
-                          marginLeft: 20,
-                        }}
-                        align="baseline"
-                      >
-                        <span
-                          style={{ display: "inline-block", width: "70px" }}
-                        >
-                          {alphabetic[name]?.name}
-                        </span>
-                        <Form.Item
-                          {...restField}
-                          name={[name, "playerIds"]}
-                          rules={[{ required: true, message: "请选择人员" }]}
-                        >
-                          <Select
-                          showSearch
-                            mode="multiple"
-                            allowClear
-                            optionFilterProp="label"
-                            style={{ width: "360px" }}
-                            placeholder="请选择人员"
-                            onChange={(value, option) =>
-                              handleSelectPerson(value, option, name)
-                            }
-                            options={options}
-                          />
-                        </Form.Item>
-                      </Space>
-                    ))}
-                  </>
-                )}
-              </Form.List>
+            <Form.List name="group">
+  {(fields, { add, remove }) => (
+    <>
+      {fields.map(({ key, name, ...restField }) => {
+        // 获取整个 group 列表
+        const groupList = proScheduleForm.getFieldValue("group") || [];
+
+        // 当前这一项的 groupId
+        const groupId = groupList[name]?.groupId;
+
+        // 根据 groupId 去 alphabetic 中找对应的 name
+        const groupName =
+          alphabetic.find((item) => String(item.id) === String(groupId))?.name || "未知组";
+
+        return (
+          <Space
+            key={key}
+            style={{
+              display: "flex",
+              marginBottom: 8,
+              marginLeft: 20,
+            }}
+            align="baseline"
+          >
+            <span style={{ display: "inline-block", width: "70px" }}>
+              {groupName}
+            </span>
+
+            <Form.Item {...restField} name={[name, "playerIds"]}>
+              <Select
+                showSearch
+                mode="multiple"
+                allowClear
+                optionFilterProp="label"
+                style={{ width: "360px" }}
+                placeholder="请选择人员"
+                onChange={(value, option) =>
+                  handleSelectPerson(value, option, name)
+                }
+                options={options}
+              />
+            </Form.Item>
+          </Space>
+        );
+      })}
+    </>
+  )}
+</Form.List>
+
             </div>
           </Space>
         </Form>

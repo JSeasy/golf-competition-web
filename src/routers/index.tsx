@@ -83,6 +83,10 @@ export const rootRouter=[
     element:lazyLoad(React.lazy(()=>import('@/views/Rankings/components/Rankings'))),
   },
   {
+    path:"/groupDetails",
+    element:lazyLoad(React.lazy(()=>import('@/views/Rankings/components/GroupDetails'))),
+  },
+  {
     path:"*",
     element:<Navigate to="/404"/>
   },
