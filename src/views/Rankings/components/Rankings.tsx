@@ -8,6 +8,7 @@ import {
   VerticalAlignTopOutlined,
   VerticalAlignMiddleOutlined
 } from '@ant-design/icons';
+import GroupDetails from './GroupDetails'
 
 const Rankings = () => {
 
@@ -19,9 +20,14 @@ const Rankings = () => {
   const [idSortFlag, setIdSortFlag] = useState(false)
   const [gradeSortFlag, setGradeSortFlag] = useState(false)
   const [gradeSortCut, setGradeSortCut] = useState(true)
-  const [rankingList, setRankingList] = useState([])
+  const [rankingList, setRankingList] = useState<any>([])
+  const [stickyRows, setStickyRows] = useState<{ [playerId: number]: boolean }>({});
   const [stickyRow, setStickyRow] = useState(null);
   const [stickyColumnIndex, setStickyColumnIndex] = useState(null);
+  const [groupFlag, setGroupFlag] = useState(false);
+  const [groupId, setGroupId] = useState(null)
+
+  const [topFloatList, setTopFloatList] = useState<any>([])
 
   useEffect(() => {
     handleGetDataList()
@@ -108,37 +114,49 @@ const Rankings = () => {
   }
 
   //吸顶动画
-  const topFloatFun = (item: any, index: any) => {
-    const newList = [...rankingList];
-    const selectedRow = newList.splice(index, 1)[0];
-    newList.unshift(selectedRow);
-    console.log(item);
-    setStickyColumnIndex(item.playerId)
-    setRankingList(newList);
-    setStickyRow(selectedRow);
-    // 一段时间后移除吸顶效果
-    // setTimeout(() => {
-    //   setStickyRow(null);
-    // }, 300);
+  const topFloatFun = (item: any, index: number) => {
+    const newTopFloatList = [...topFloatList, item];
+    setTopFloatList(newTopFloatList);
+    const newRankingList = rankingList.filter((_: any, i: any) => i !== index);
+    setRankingList(newRankingList);
+
+    console.log(topFloatList);
+
   };
 
-  //取消置顶
-  const cancelTopFloat = () => {
-    if (stickyRow) {
-      const newList = [...rankingList];
-      const topRowIndex = newList.findIndex(row => row === stickyRow);
-      // 使用初始列表来查找原始位置
-      const originalIndex = dataList.findIndex(row => row === stickyRow);
 
-      // 移除置顶行
-      const topRow = newList.splice(topRowIndex, 1)[0];
-      // 将其插入到原来的位置
-      newList.splice(originalIndex, 0, topRow);
+  // 取消置顶
+  const cancelTopFloat = (playerId: number) => {
+    // 从 topFloatList 中移除该元素
+    const newTopFloatList = topFloatList.filter((item: any) => item.playerId !== playerId);
+    setTopFloatList(newTopFloatList);
 
-      setRankingList(newList);
-      setStickyColumnIndex(null);
-      setStickyRow(null);
+    setStickyRows((prevStickyRows) => {
+      const newStickyRows = { ...prevStickyRows };
+      delete newStickyRows[playerId];
+      return newStickyRows;
+    });
+
+    // 找到该元素在 dataList 中的原始位置
+    const originalIndex = dataList.findIndex((row: any) => row.playerId === playerId);
+    if (originalIndex === -1) {
+      console.error(`未在 dataList 中找到 playerId 为 ${playerId} 的元素`);
+      return;
     }
+
+    const newList = [...dataList];
+    const topRowIndex = newList.findIndex((row: any) => row.playerId === playerId);
+    console.log(topRowIndex);
+
+    if (topRowIndex !== -1) {
+      const topRow = newList.splice(topRowIndex, 1)[0];
+      newList.splice(originalIndex, 0, topRow);
+    }
+    setRankingList(newList);
+  };
+
+  const handleGroupFlagChange = (newFlag: any) => {
+    setGroupFlag(newFlag);
   };
 
   return (
@@ -158,7 +176,7 @@ const Rankings = () => {
           </div>
           <div className="statistical-content">
             <div className="statistical-rankings">
-              <table className="statistics-table">
+              <table className="statistics-table rankingListDiv">
                 <thead>
                   <tr>
                     <th style={{ height: "80px" }} rowSpan={2}>
@@ -170,13 +188,81 @@ const Rankings = () => {
                     </th>
                   </tr>
                 </thead>
+
                 <tbody>
+                  {
+                    topFloatList.length ?
+                      <tr className="topFloatDiv" >
+                        {
+                          topFloatList.map((item: any, index: number) => {
+                            return <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                              onClick={() => {
+                                setGroupFlag(true)
+                                setGroupId(item.groupId)
+                              }}
+                            >
+                              <td
+                                className="rankings"
+                              >
+                                <span style={{ marginRight: "20px", color: "#526377" }}>
+                                  {item.leagueRank}
+                                </span>
+                                <img
+                                  style={{
+                                    width: "26px",
+                                    verticalAlign: "sub",
+                                    marginRight: "10px",
+                                  }}
+                                  src={item.nationalFlag}
+                                />
+                                {
+                                  gradeSortCut ? <span>
+                                    {item.playerName}
+                                    <span style={{ color: '#3370FF' }}>(
+                                      {
+                                        item.groupName
+                                      }
+                                      )</span>
+                                  </span> : <span style={{ color: '#3370FF' }}>
+                                    ({item.groupName})
+                                    <span style={{ color: '#000' }}>
+                                      {
+                                        item.playerName
+                                      }
+                                    </span>
+                                  </span>
+                                }
+                                <span style={{ float: "right", color: "rgb(8 152 19)" }}
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                  }}
+                                >
+                                  <VerticalAlignMiddleOutlined onClick={() => cancelTopFloat(item.playerId)} />
+                                </span>
+                                <span
+                                  style={{ float: "right", color: "rgb(8 152 19)" }}
+                                >
+                                  {item.totalScore}
+                                </span>
+                              </td>
+                            </tr>
+                          })
+                        }
+                      </tr>
+                      :
+                      <>
+                      </>
+                  }
                   {rankingList ? (
                     rankingList?.map((item: any, index: number) => (
-                      <tr key={index} className={stickyRow === item ? 'sticky-row' : ''}>
+                      <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                        onClick={() => {
+                          setGroupFlag(true)
+                          setGroupId(item.groupId)
+                        }}
+                      >
                         <td
                           className="rankings"
-                        // className={`rankings ${stickyColumnIndex === index ? 'sticky-column' : ''}`}
                         >
                           <span style={{ marginRight: "20px", color: "#526377" }}>
                             {item.leagueRank}
@@ -207,11 +293,11 @@ const Rankings = () => {
                             </span>
                           }
                           <span style={{ float: "right", color: "rgb(8 152 19)" }}
-
+                            onClick={(event) => {
+                              event.stopPropagation()
+                            }}
                           >
-                            {
-                              item.playerId === stickyColumnIndex ? <VerticalAlignMiddleOutlined onClick={() => cancelTopFloat()} /> : <VerticalAlignTopOutlined onClick={() => topFloatFun(item, index)} />
-                            }
+                            <VerticalAlignTopOutlined onClick={() => topFloatFun(item, index)} />
                           </span>
                           <span
                             style={{ float: "right", color: "rgb(8 152 19)" }}
@@ -232,7 +318,14 @@ const Rankings = () => {
 
           </div>
         </div>
-      </div>
+      </div >
+      <>
+        <GroupDetails
+          groupFlag={groupFlag}
+          groupId={groupId}
+          onGroupFlagChange={handleGroupFlagChange}
+        />
+      </>
     </>
   )
 }

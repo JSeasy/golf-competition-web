@@ -70,41 +70,6 @@ body {
 }
 
 
-.statistics-table {
-    width: 100%;
-    border-collapse: collapse;
-
-
-    thead {
-        position: relative;
-
-        .top-sort {
-            position: absolute;
-            right: 10px;
-            bottom: 20px;
-
-            button {
-                margin-right: 10px;
-            }
-        }
-    }
-
-    tbody {
-        display: block;
-        height: 800px !important;
-        overflow-y: auto;
-        tr{
-            width: 100% !important;
-            display: inline-block;
-            td{
-                width: 100% !important;
-                display: inline-block;
-            }
-        }
-    }
-
-}
-
 .statistics-table th,
 .statistics-table td {
     /* width:20rpx; */
@@ -206,13 +171,16 @@ body {
     }
 }
 
-.sticky-row {
+.topFloatDiv {
     position: sticky;
     top: 0;
-    background-color: white;
     z-index: 1;
     animation: stickyAnimation 0.3s ease;
     width: 100%;
+
+    td {
+        background: #87C120 !important;
+    }
 }
 
 @keyframes stickyAnimation {
