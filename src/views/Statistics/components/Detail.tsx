@@ -12,67 +12,67 @@ const DataStatistics = () => {
   const location = useLocation();
   const [pageNum, setPageNum] = useState(1);
   const [tatalPage, setTatalPage] = useState(1);
-  const { leagueId, scheduleId ,row} = location.state || {};
-  let advertisingData=[
+  const { leagueId, scheduleId, row } = location.state || {};
+  let advertisingData = [
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
     {
-      text:'安踏体育',
-      src:'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
+      text: '安踏体育',
+      src: 'https://pic1.zhimg.com/v2-7d076e0447c37124e7c67d37a46510f0_b.jpg'
     },
   ]
 
@@ -101,7 +101,7 @@ const DataStatistics = () => {
 
   useEffect(() => {
     const timePaging = setInterval(() => {
-      const screenHeight = window.innerHeight-530;
+      const screenHeight = window.innerHeight - 530;
       console.log(window.innerHeight)
       // const rowsToShow = Math.floor(screenHeight / 40);
       let page = pageNum + 1;
@@ -157,14 +157,14 @@ const DataStatistics = () => {
   };
 
   // 设置隔组变色
-  const getPlayerColor = (groupIndex) => {
+  const getPlayerColor = (groupIndex: any) => {
     const colors = ["#caf5d9", "#C3EEF5"]; // 两种颜色
     return colors[groupIndex % 2]; // 根据组的索引返回颜色
   };
 
   let currentGroupIndex = -1;
 
-  const chunkArray = (array, size) => {
+  const chunkArray = (array: any, size: any) => {
     const result = [];
     for (let i = 0; i < array.length; i += size) {
       result.push(array.slice(i, i + size));
@@ -179,7 +179,7 @@ const DataStatistics = () => {
         <div className="title">
           <div className="back">
             <img
-            style={{width:'40px'}}
+              style={{ width: '40px' }}
               src="https://s1.4sai.com/src/img/png/ab/abe31e8bd8af44d5bfbbabeaab5333e3.png?imageMogr2/auto-orient/thumbnail/!282x282r/gravity/Center/crop/282x282/quality/85/%7CimageView2/2/w/282&e=1735488000&token=1srnZGLKZ0Aqlz6dk7yF4SkiYf4eP-YrEOdM1sob:N6La9-b0yK3plRm95udBRigP7YU="
               alt=""
               onClick={() => handleback()}
@@ -254,7 +254,7 @@ const DataStatistics = () => {
                 <tr>
                   <th rowSpan={2}>组</th>
                   <th rowSpan={2}>球员</th>
-                <th rowSpan={2} style={{padding:'5px'}}>状态</th>
+                  <th rowSpan={2} style={{ padding: '5px' }}>状态</th>
                   {dataList?.holeList.map((item: any, index: number) =>
                     index < 9 ? <th key={item.id}>{item.holeNumber}</th> : null
                   )}
@@ -345,7 +345,7 @@ const DataStatistics = () => {
                         </td>
                         <td
                           className="status"
-                          style={{padding:'5px !important'}}
+                          style={{ padding: '5px !important' }}
                           dangerouslySetInnerHTML={{ __html: item.status }}
                         />
                         {item.holeAndScore &&
