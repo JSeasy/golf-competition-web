@@ -32,10 +32,10 @@ const Rankings = () => {
   const [topFloatList, setTopFloatList] = useState<any>([])
 
   useEffect(() => {
-    handleGetDataList()
+    handleGetDataList(1)
   }, [])
 
-  const handleGetDataList = async () => {
+  const handleGetDataList = async (type: number) => {
     try {
       const { status, data } = await GetPlayerAllDataApi({
         leagueId: leagueId,
@@ -45,6 +45,9 @@ const Rankings = () => {
 
         // data["list"] = data.pageInfo.list;
         setDataList(data.playerAllData);
+        if(type){
+          setGroupId(data.playerAllData[0].groupId)
+        }
         // setRankingList(dataListRanking(data.playerAllData))
         // setTatalPage(data.pageInfo.totalItems);
 
@@ -240,14 +243,14 @@ const Rankings = () => {
                                 <span style={{ marginRight: "20px", color: "#526377" }}>
                                   {item.leagueRank}
                                 </span>
-                                <img
+                                {/* <img
                                   style={{
                                     width: "26px",
                                     verticalAlign: "sub",
                                     marginRight: "10px",
                                   }}
                                   src={item.nationalFlag}
-                                />
+                                /> */}
                                 {
                                   gradeSortCut ? <span>
                                     {item.playerName}
@@ -300,14 +303,14 @@ const Rankings = () => {
                           <span style={{ marginRight: "20px", color: "#526377" }}>
                             {item.leagueRank}
                           </span>
-                          <img
+                          {/* <img
                             style={{
                               width: "26px",
                               verticalAlign: "sub",
                               marginRight: "10px",
                             }}
                             src={item.nationalFlag}
-                          />
+                          /> */}
                           {
                             gradeSortCut ? <span>
                               {item.playerName}
@@ -348,16 +351,16 @@ const Rankings = () => {
                 </tbody>
               </table>
             </div>
-
-          </div>
-        </div>
-      </div >
-      <>
-        <GroupDetails
+            <GroupDetails
           groupFlag={groupFlag}
           groupId={groupId}
           onGroupFlagChange={handleGroupFlagChange}
         />
+          </div>
+        </div>
+      </div >
+      <>
+        
       </>
     </>
   )

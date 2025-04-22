@@ -53,6 +53,7 @@ body {
 
 .statistical-content .statistical-rankings {
   margin-right: 20px;
+  width: 45%;
 }
 
 .statistical-content .statistical-rankings .statistics-table .rankings {

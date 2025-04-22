@@ -9,7 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
-dist_test
+golf_match
 dist-ssr
 *.local
 

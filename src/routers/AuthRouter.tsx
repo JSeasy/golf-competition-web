@@ -12,7 +12,7 @@ const AuthRouter=(props:{children:JSX.Element})=>{
   // 判断是否有token
   const token=store.getState().user.token
   // 如果没有token,跳转登录页
-  if(pathname==='/statistics' || pathname==='/dataStatistics' || pathname.includes('/rank/')){
+  if(pathname==='/statistics' || pathname==='/dataStatistics' || pathname.includes('/rank/') || pathname==='/rankingsStatistics' || pathname==='/rankings'){
 
   }else{
     if(!token){

@@ -77,8 +77,8 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
 
   return (
     <>
-      <div style={{ padding: "20px", boxSizing: "border-box" }}>
-        <Drawer
+      <div style={{  boxSizing: "border-box" ,width:'70%'}}>
+        {/* <Drawer
           title={''}
           placement="right"
           size={'large'}
@@ -86,7 +86,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
           open={groupFlag}
           width={1000}
 
-        >
+        > */}
           {
             loadingFlag ?
               <div className="statistical-content">
@@ -172,7 +172,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
                   </table>
                 </div>
               </div> : <Empty />}
-        </Drawer>
+        {/* </Drawer> */}
 
       </div>
 
