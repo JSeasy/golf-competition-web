@@ -1,5 +1,28 @@
 import { Delete, Get, Post, Put } from '@/utils/request'
 
+/**
+ * @description 获取赛程列表数据
+ */
+export const GetShowBoarApi = (params: {leagueId:number,scheduleId:number,pageNum:number,pageSize:number}): Promise<any> => {
+  return Post('/show/showBoard', { params })
+}
+
+/**
+ * @description 获取组的数据
+ */
+export const GetPerformanceApi = (params: {leagueId:number,scheduleId:number,groupId:number}): Promise<any> => {
+  return Post('/skData/getPerformance', { params })
+}
+
+/**
+ * @description 获取18洞的标准杆
+ */
+export const GetPerformanceTitleApi = (params: {leagueId:number,scheduleId:number}): Promise<any> => {
+  return Post('/skData/getPerformanceTitle', { params })
+}
+
+
+
   /**
  * @description 根据赛程查赛事接口
  */

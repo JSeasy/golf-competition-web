@@ -85,7 +85,7 @@ const RankingsStatistics = () => {
       message.warning("请先选择赛事和赛程！");
       return
     }
-    navigate('/rankings', {
+    navigate('/groupDetails', {
       state: { leagueId: selectedLeague, scheduleId: selectedSchedule ,row:row},
     });
   }
@@ -129,7 +129,7 @@ const Warp = styled.div`
   flex-direction: column;
   justify-content: center;
   /* align-items: center; */
-  background-image:url(https://img.tukuppt.com/bg_grid/00/12/22/bZu9eWJ9m4.jpg%21/fh/350);
+  background-image:url(https://img2.baidu.com/it/u=632107078,3671520351&fm=253&fmt=auto&app=138&f=JPEG?w=450&h=300);
   background-size: 100%; /* 调整背景图片的平铺百分比 */
   background-repeat: repeat; /* 设置背景图片平铺 */
   background-position: center; /* 可选：设置背景图片的位置 */
