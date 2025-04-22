@@ -100,8 +100,8 @@ const Rankings = () => {
       }
     });
 
-    let newTopFloatList: any[] = [];
-    let newSortedData: any[] = [];
+    const newTopFloatList: any[] = [];
+    const newSortedData: any[] = [];
     sortedData.forEach((item) => {
       const match = topFloatList.current.find((topItem) => topItem.playerId === item.playerId);
       if (match) {
@@ -110,7 +110,7 @@ const Rankings = () => {
         newSortedData.push(item);
       }
     });
-    console.log(newTopFloatList, topFloatList, '123');
+    // console.log(newTopFloatList, '123');
     // 更新 topFloatList 状态
     topFloatList.current = newTopFloatList
     return newSortedData;
