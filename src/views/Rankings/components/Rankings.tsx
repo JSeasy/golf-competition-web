@@ -29,7 +29,7 @@ const Rankings = () => {
   const [refurbish, setRefurbish] = useState(5000)
   const [sortRule, setSortRule] = useState('排名')
 
-  const [topFloatList, setTopFloatList] = useState<any>([])
+  const topFloatList = useRef<any>([])
 
   useEffect(() => {
     handleGetDataList(1)
@@ -45,7 +45,7 @@ const Rankings = () => {
 
         // data["list"] = data.pageInfo.list;
         setDataList(data.playerAllData);
-        if(type){
+        if (type) {
           setGroupId(data.playerAllData[0].groupId)
         }
         // setRankingList(dataListRanking(data.playerAllData))
@@ -100,8 +100,20 @@ const Rankings = () => {
       }
     });
 
-    // 切换排序顺序
-    return sortedData
+    let newTopFloatList: any[] = [];
+    let newSortedData: any[] = [];
+    sortedData.forEach((item) => {
+      const match = topFloatList.current.find((topItem) => topItem.playerId === item.playerId);
+      if (match) {
+        newTopFloatList.push(item);
+      } else {
+        newSortedData.push(item);
+      }
+    });
+    console.log(newTopFloatList, topFloatList, '123');
+    // 更新 topFloatList 状态
+    topFloatList.current = newTopFloatList
+    return newSortedData;
   }
 
   //组排序
@@ -126,14 +138,27 @@ const Rankings = () => {
         return b.groupId - a.groupId;
       }
     });
-    return sortedData;
+    let newTopFloatList: any[] = [];
+    let newSortedData: any[] = [];
+    sortedData.forEach((item) => {
+      const match = topFloatList.current.find((topItem) => topItem.playerId === item.playerId);
+      if (match) {
+        newTopFloatList.push(item);
+      } else {
+        newSortedData.push(item);
+      }
+    });
+    console.log(newTopFloatList, topFloatList, '123');
+    // 更新 topFloatList 状态
+    topFloatList.current = newTopFloatList
+    return newSortedData;
 
   }
 
   //吸顶动画
   const topFloatFun = (item: any, index: number) => {
-    const newTopFloatList = [...topFloatList, item];
-    setTopFloatList(newTopFloatList);
+    const newTopFloatList = [...topFloatList.current, item];
+    topFloatList.current = newTopFloatList
     const newRankingList = rankingList.filter((_: any, i: any) => i !== index);
     setRankingList(newRankingList);
 
@@ -145,8 +170,8 @@ const Rankings = () => {
   // 取消置顶
   const cancelTopFloat = (playerId: number) => {
     // 从 topFloatList 中移除该元素
-    const newTopFloatList = topFloatList.filter((item: any) => item.playerId !== playerId);
-    setTopFloatList(newTopFloatList);
+    const newTopFloatList = topFloatList.current.filter((item: any) => item.playerId !== playerId);
+    topFloatList.current = newTopFloatList
 
     setStickyRows((prevStickyRows) => {
       const newStickyRows = { ...prevStickyRows };
@@ -227,10 +252,10 @@ const Rankings = () => {
 
                 <tbody>
                   {
-                    topFloatList.length ?
+                    topFloatList.current.length ?
                       <tr className="topFloatDiv" >
                         {
-                          topFloatList.map((item: any, index: number) => {
+                          topFloatList.current.map((item: any, index: number) => {
                             return <tr key={item.playerId} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
                               onClick={() => {
                                 setGroupFlag(true)
@@ -352,15 +377,15 @@ const Rankings = () => {
               </table>
             </div>
             <GroupDetails
-          groupFlag={groupFlag}
-          groupId={groupId}
-          onGroupFlagChange={handleGroupFlagChange}
-        />
+              groupFlag={groupFlag}
+              groupId={groupId}
+              onGroupFlagChange={handleGroupFlagChange}
+            />
           </div>
         </div>
       </div >
       <>
-        
+
       </>
     </>
   )
