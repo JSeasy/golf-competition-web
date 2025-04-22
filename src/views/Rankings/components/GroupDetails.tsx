@@ -19,9 +19,12 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
     if (!leagueId || !scheduleId) {
       navigate("/statistics");
     }
-    setLoadingFlag(false)
-    handleGetStandardData()
-    handleGetDataList();
+    if(groupId){
+      setLoadingFlag(false)
+      handleGetStandardData()
+      handleGetDataList();
+    }
+    
   }, [groupFlag, groupId]);
 
 
@@ -81,14 +84,14 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
           size={'large'}
           onClose={onClose}
           open={groupFlag}
-          width={1500}
+          width={1000}
 
         >
           {
             loadingFlag ?
               <div className="statistical-content">
                 <div className="statistical-achievements">
-                  <table className="statistics-table">
+                  <table className="statistics-table" style={{height: '40%'}}>
                     <thead>
                       <tr>
                         <th rowSpan={2}>组</th>
@@ -101,7 +104,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
                           index >= 9 ? <th key={index}>{index + 1}</th> : null
                         )}
                         <th>IN</th>
-                        <th rowSpan={2}>当天成绩</th>
+                        {/* <th rowSpan={2}>当天成绩</th> */}
                         <th rowSpan={2}>总成绩</th>
                       </tr>
                       <tr>
@@ -135,7 +138,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
 
                               <td className="playerName">
                                 {item.playerName}
-
+                                {!item.status?' (已退赛)':''}
                               </td>
                               {item.map &&
                                 item.map.map((i: any, index1: number) =>
@@ -155,7 +158,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange }: any) => {
                                   ) : null
                                 )}
                               <td className="out-in">{item.in}</td>
-                              <td>{item.todayScore}</td>
+                              {/* <td>{item.todayScore}</td> */}
                               <td className="totalScore">{item.totalScore}</td>
                             </tr>
                           );

@@ -161,19 +161,8 @@ const Rankings = () => {
 
   return (
     <>
-      <div className="flex flex-col items-center justify-center">
-        <div style={{ padding: "20px", boxSizing: "border-box" }}>
-          <div className="title">
-            <div className="back">
-              <img
-                style={{ width: '40px' }}
-                src="https://s1.4sai.com/src/img/png/ab/abe31e8bd8af44d5bfbbabeaab5333e3.png?imageMogr2/auto-orient/thumbnail/!282x282r/gravity/Center/crop/282x282/quality/85/%7CimageView2/2/w/282&e=1735488000&token=1srnZGLKZ0Aqlz6dk7yF4SkiYf4eP-YrEOdM1sob:N6La9-b0yK3plRm95udBRigP7YU="
-                alt=""
-              // onClick={() => handleback()}
-              />
-            </div>
-            {/* {dataList?.leagueName} */}
-          </div>
+      <div className="flex flex-col items-center justify-center" style={{height: '97%'}}>
+        <div style={{ padding: "10px 20px", boxSizing: "border-box" ,height: '100%'}}>
           <div className="statistical-content">
             <div className="statistical-rankings">
               <table className="statistics-table rankingListDiv">
@@ -195,7 +184,7 @@ const Rankings = () => {
                       <tr className="topFloatDiv" >
                         {
                           topFloatList.map((item: any, index: number) => {
-                            return <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                            return <tr key={item.playerId} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
                               onClick={() => {
                                 setGroupFlag(true)
                                 setGroupId(item.groupId)
