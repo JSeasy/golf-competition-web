@@ -436,7 +436,7 @@ const Rankings = () => {
                 </table>
               </div>
               <div style={{ height: '30%' }}>
-                <div>
+                <div style={{ width: '100%', height: '100%' }}>
                   <GroupDetails
                     groupFlag={groupFlag}
                     groupId={groupId}

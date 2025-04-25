@@ -99,7 +99,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
         {
           loadingFlag ?
             <div className="statistical-content">
-              <div className="statistical-achievements">
+              <div className="statistical-achievements" style={{ overflow: 'auto' }}>
                 <table className="statistics-table" style={{ height: '40%' }}>
                   <thead>
                     <tr>
