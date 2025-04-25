@@ -10,6 +10,8 @@ import {
 } from '@ant-design/icons';
 import GroupDetails from './GroupDetails'
 
+const { Option } = Select
+
 const Rankings = () => {
 
   const location = useLocation();
@@ -26,16 +28,18 @@ const Rankings = () => {
   const [stickyColumnIndex, setStickyColumnIndex] = useState(null);
   const [groupFlag, setGroupFlag] = useState(false);
   const [groupId, setGroupId] = useState(null)
-  const [refurbish, setRefurbish] = useState(5000)
+  const [refurbish, setRefurbish] = useState<any>(5000)
   const [sortRule, setSortRule] = useState('排名')
 
   const topFloatList = useRef<any>([])
+
+  const [showTableArr, setShowTableArr] = useState<any>([])
 
   useEffect(() => {
     handleGetDataList(1)
   }, [])
 
-  const handleGetDataList = async (type: number) => {
+  const handleGetDataList = async (type?: number) => {
     try {
       const { status, data } = await GetPlayerAllDataApi({
         leagueId: leagueId,
@@ -64,7 +68,7 @@ const Rankings = () => {
 
   //排名排序
   const dateListIdSortFun = () => {
-    // setGradeSortCut(true)
+    setGradeSortCut(true)
     idSortFlag.current = !idSortFlag.current
 
     setSortRule('排名')
@@ -103,14 +107,14 @@ const Rankings = () => {
     const newTopFloatList: any[] = [];
     const newSortedData: any[] = [];
     sortedData.forEach((item) => {
-      const match = topFloatList.current.find((topItem) => topItem.playerId === item.playerId);
+      const match = topFloatList.current.find((topItem: any) => topItem.playerId === item.playerId);
       if (match) {
         newTopFloatList.push(item);
       } else {
         newSortedData.push(item);
       }
     });
-    // console.log(newTopFloatList, '123');
+    // console.log(sortedData, topFloatList.current, '123');
     // 更新 topFloatList 状态
     topFloatList.current = newTopFloatList
     return newSortedData;
@@ -118,7 +122,7 @@ const Rankings = () => {
 
   //组排序
   const dateListgradeSortFun = () => {
-    // setGradeSortCut(false)
+    setGradeSortCut(false)
     gradeSortFlag.current = !gradeSortFlag.current;
     setSortRule('组')
     setRankingList(dataListGrade(rankingList))
@@ -138,17 +142,17 @@ const Rankings = () => {
         return b.groupId - a.groupId;
       }
     });
-    let newTopFloatList: any[] = [];
-    let newSortedData: any[] = [];
+    const newTopFloatList: any[] = [];
+    const newSortedData: any[] = [];
     sortedData.forEach((item) => {
-      const match = topFloatList.current.find((topItem) => topItem.playerId === item.playerId);
+      const match = topFloatList.current.find((topItem: any) => topItem.playerId === item.playerId);
       if (match) {
         newTopFloatList.push(item);
       } else {
         newSortedData.push(item);
       }
     });
-    console.log(newTopFloatList, topFloatList, '123');
+    // console.log(data, topFloatList, '123');
     // 更新 topFloatList 状态
     topFloatList.current = newTopFloatList
     return newSortedData;
@@ -216,119 +220,73 @@ const Rankings = () => {
     };
   }, [refurbish, sortRule])
 
+  const uniqueGroupIds = new Set();
+
+  const handleChange = (value: string) => {
+    setShowTableArr(value)
+    console.log(value);
+
+    console.log(rankingList?.filter(item =>
+      showTableArr.some(showItem => showItem === item.groupId)
+    ));
+
+  };
+
   return (
     <>
       <div className="flex flex-col items-center justify-center" style={{ height: '97%' }}>
         <div style={{ padding: "10px 20px", boxSizing: "border-box", height: '100%' }}>
           <div className="statistical-content">
             <div className="statistical-rankings">
-              <table className="statistics-table rankingListDiv">
-                <thead>
-                  <tr>
-                    <th style={{ height: "80px" }} rowSpan={2}>
-                      <div className="top-refresh">
-                        <Button onClick={handleGetDataList}>手动刷新</Button>
-                        <Select
-                          style={{ width: '80px' }}
-                          defaultValue={'5s'}
-                          options={[
-                            { value: '3000', label: '3s' },
-                            { value: '5000', label: '5s' },
-                            { value: '10000', label: '10s' }
-                          ]}
-                          onChange={(value) => {
-                            setRefurbish(value)
-                          }}
-                        />
-                      </div>
-                      排行榜
-                      <div className="top-sort">
-                        <Button onClick={dateListIdSortFun}>排名排序</Button>
-                        <Button onClick={dateListgradeSortFun}>组排序</Button>
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
+              <div style={{ height: '70%' }}>
+                <table className="statistics-table rankingListDiv">
+                  <thead>
+                    <tr>
+                      <th style={{ height: "80px" }} rowSpan={2}>
+                        <div className="top-refresh">
+                          <Button onClick={handleGetDataList}>手动刷新</Button>
+                          <Select
+                            style={{ width: '80px' }}
+                            defaultValue={'5s'}
+                            options={[
+                              { value: '3000', label: '3s' },
+                              { value: '5000', label: '5s' },
+                              { value: '10000', label: '10s' }
+                            ]}
+                            onChange={(value) => {
+                              setRefurbish(value)
+                            }}
+                          />
+                        </div>
+                        排行榜
+                        <div className="top-sort">
+                          <Button onClick={dateListIdSortFun}>排名排序</Button>
+                          <Button onClick={dateListgradeSortFun}>组排序</Button>
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
 
-                <tbody>
-                  {
-                    topFloatList.current.length ?
-                      <tr className="topFloatDiv" >
-                        {
-                          topFloatList.current.map((item: any, index: number) => {
-                            return <tr key={item.playerId} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
-                              onClick={() => {
-                                setGroupFlag(true)
-                                setGroupId(item.groupId)
-                              }}
-                            >
-                              <td
-                                className="rankings"
+                  <tbody>
+                    {
+                      topFloatList.current.length ?
+                        <tr className="topFloatDiv">
+                          {
+                            topFloatList.current.map((item: any, index: number) => {
+                              return <tr key={item.playerId} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                                onClick={() => {
+                                  setGroupFlag(true)
+                                  setGroupId(item.groupId)
+                                }}
                               >
-                                <span style={{ marginRight: "20px", color: "#526377" }}>
-                                  {item.leagueRank}
-                                </span>
-                                {/* <img
-                                  style={{
-                                    width: "26px",
-                                    verticalAlign: "sub",
-                                    marginRight: "10px",
-                                  }}
-                                  src={item.nationalFlag}
-                                /> */}
-                                {
-                                  gradeSortCut ? <span>
-                                    {item.playerName}
-                                    <span style={{ color: '#3370FF' }}>(
-                                      {
-                                        item.groupName
-                                      }
-                                      )</span>
-                                  </span> : <span style={{ color: '#3370FF' }}>
-                                    ({item.groupName})
-                                    <span style={{ color: '#000' }}>
-                                      {
-                                        item.playerName
-                                      }
-                                    </span>
+                                <td
+                                  className="rankings"
+                                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '10px', height: 'auto' }}
+                                >
+                                  <span style={{ marginRight: "20px", color: "#526377", width: '5%' }}>
+                                    {item.leagueRank}
                                   </span>
-                                }
-                                <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
-                                  onClick={(event) => {
-                                    event.stopPropagation()
-                                  }}
-                                >
-                                  <VerticalAlignMiddleOutlined onClick={() => cancelTopFloat(item.playerId)} />
-                                </span>
-                                <span
-                                  style={{ float: "right", color: "rgb(8 152 19)" }}
-                                >
-                                  {item.totalScore}
-                                </span>
-                              </td>
-                            </tr>
-                          })
-                        }
-                      </tr>
-                      :
-                      <>
-                      </>
-                  }
-                  {rankingList ? (
-                    rankingList?.map((item: any, index: number) => (
-                      <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
-                        onClick={() => {
-                          setGroupFlag(true)
-                          setGroupId(item.groupId)
-                        }}
-                      >
-                        <td
-                          className="rankings"
-                        >
-                          <span style={{ marginRight: "20px", color: "#526377" }}>
-                            {item.leagueRank}
-                          </span>
-                          {/* <img
+                                  {/* <img
                             style={{
                               width: "26px",
                               verticalAlign: "sub",
@@ -336,51 +294,201 @@ const Rankings = () => {
                             }}
                             src={item.nationalFlag}
                           /> */}
-                          {
-                            gradeSortCut ? <span>
-                              {item.playerName}
-                              <span style={{ color: '#3370FF' }}>(
+                                  {
+                                    gradeSortCut ?
+                                      <div style={{ display: 'flex', width: '40%' }}>
+                                        <div style={{ display: 'inline-block', width: '60%' }}>
+                                          {item.playerName}
+                                        </div>
+                                        <div style={{ color: '#3370FF', width: '40%' }}>(
+                                          {
+                                            item.groupName
+                                          }
+                                          )</div>
+                                      </div> :
+                                      <div style={{ color: '#3370FF', width: '40%' }}>
+                                        <div style={{ display: 'inline-block', width: '40%' }}>
+                                          ({item.groupName})
+                                        </div>
+                                        <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
+                                          {
+                                            item.playerName
+                                          }
+                                        </div>
+                                      </div>
+                                  }
+                                  <div style={{ width: '20%' }}>
+                                    <span style={{ color: '#526377', marginLeft: '10px' }}>
+                                      洞:
+                                      {
+                                        item.currentHoleNumber
+                                      }
+                                    </span>
+                                    <span style={{ marginLeft: '10px' }}>
+                                      杆:
+                                      {
+                                        item.currentStrokes
+                                      }
+                                    </span>
+                                  </div>
+                                  <span
+                                    style={{ color: "rgb(8 152 19)" }}
+                                  >
+                                    {item.totalScore}
+                                  </span>
+                                  <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
+                                    onClick={(event) => {
+                                      event.stopPropagation()
+                                    }}
+                                  >
+                                    <VerticalAlignMiddleOutlined onClick={() => cancelTopFloat(item.playerId)} />
+                                  </span>
+                                </td>
+                              </tr>
+                            })
+                          }
+                        </tr>
+                        :
+                        <>
+                        </>
+                    }
+                    {rankingList ? (
+                      rankingList?.map((item: any, index: number) => (
+                        <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                          onClick={() => {
+                            setGroupFlag(true)
+                            setGroupId(item.groupId)
+                          }}
+                        >
+                          <td
+                            className="rankings"
+                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '10px', height: 'auto' }}
+                          >
+                            <span style={{ marginRight: "20px", color: "#526377", width: '5%' }}>
+                              {item.leagueRank}
+                            </span>
+                            {/* <img
+                            style={{
+                              width: "26px",
+                              verticalAlign: "sub",
+                              marginRight: "10px",
+                            }}
+                            src={item.nationalFlag}
+                          /> */}
+                            {
+                              gradeSortCut ?
+                                <div style={{ display: 'flex', width: '40%' }}>
+                                  <div style={{ display: 'inline-block', width: '60%' }}>
+                                    {item.playerName}
+                                  </div>
+                                  <div style={{ color: '#3370FF', width: '40%' }}>(
+                                    {
+                                      item.groupName
+                                    }
+                                    )</div>
+                                </div> :
+                                <div style={{ color: '#3370FF', width: '40%' }}>
+                                  <div style={{ display: 'inline-block', width: '40%' }}>
+                                    ({item.groupName})
+                                  </div>
+                                  <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
+                                    {
+                                      item.playerName
+                                    }
+                                  </div>
+                                </div>
+                            }
+                            <div style={{ width: '20%' }}>
+                              <span style={{ color: '#526377', marginLeft: '10px' }}>
+                                洞:
                                 {
-                                  item.groupName
-                                }
-                                )</span>
-                            </span> : <span style={{ color: '#3370FF' }}>
-                              ({item.groupName})
-                              <span style={{ color: '#000' }}>
-                                {
-                                  item.playerName
+                                  item.currentHoleNumber
                                 }
                               </span>
+                              <span style={{ marginLeft: '10px' }}>
+                                杆:
+                                {
+                                  item.currentStrokes
+                                }
+                              </span>
+                            </div>
+                            <span
+                              style={{ color: "rgb(8 152 19)" }}
+                            >
+                              {item.totalScore}
                             </span>
-                          }
-                          <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
-                            onClick={(event) => {
-                              event.stopPropagation()
-                            }}
-                          >
-                            <VerticalAlignTopOutlined onClick={() => topFloatFun(item, index)} />
-                          </span>
-                          <span
-                            style={{ float: "right", color: "rgb(8 152 19)" }}
-                          >
-                            {item.totalScore}
-                          </span>
-                        </td>
+                            <span style={{ color: "rgb(8 152 19)", marginLeft: '10px' }}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                              }}
+                            >
+                              <VerticalAlignTopOutlined onClick={() => topFloatFun(item, index)} />
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4}>暂无数据</td>
                       </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={4}>暂无数据</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div style={{ height: '30%' }}>
+                <div>
+                  <GroupDetails
+                    groupFlag={groupFlag}
+                    groupId={groupId}
+                    refurbish={refurbish}
+                    onGroupFlagChange={handleGroupFlagChange}
+                  />
+                </div>
+              </div>
             </div>
-            <GroupDetails
-              groupFlag={groupFlag}
-              groupId={groupId}
-              onGroupFlagChange={handleGroupFlagChange}
-            />
+            <div style={{ flex: '1', overflowX: 'auto', }}>
+              <Select
+                mode="multiple"
+                style={{ width: '100%' }}
+                placeholder="Please select"
+                title="选择组"
+                onChange={handleChange}
+              >
+                {rankingList.map((v, i) => (
+                  <Option key={i} value={v.groupId}>
+                    {v.groupName}
+                  </Option>
+                ))}
+              </Select>
+              <div style={{ height: '90%', overflowX: 'auto', overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+                {
+                  rankingList && showTableArr
+                    ? (() => {
+                      const uniqueGroupIds = new Set();
+                      return rankingList
+                        .filter((v) => showTableArr.some((item) => item === v.groupId))
+                        .filter((v) => {
+                          if (!uniqueGroupIds.has(v.groupId)) {
+                            uniqueGroupIds.add(v.groupId);
+                            return true;
+                          }
+                          return false;
+                        })
+                        .map((v, i) => (
+                          <div key={i}>
+                            <GroupDetails
+                              groupFlag={groupFlag}
+                              groupId={v.groupId}
+                              refurbish={refurbish}
+                              onGroupFlagChange={handleGroupFlagChange}
+                            />
+                          </div>
+                        ));
+                    })()
+                    : null
+                }
+              </div>
+            </div>
           </div>
         </div>
       </div >
