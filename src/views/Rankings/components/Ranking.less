@@ -178,12 +178,32 @@ body {
     z-index: 1;
     animation: stickyAnimation 0.3s ease;
     width: 100%;
-    max-height: 200px;
     overflow-y: auto;
+    resize: vertical;
+    overflow: auto;
+    background-color: white;
+    will-change: height;
+    /* 提前告知浏览器高度即将变化 */
+    transform: translateZ(0);
+    /* 开启硬件加速 */
+}
 
-    td {
-        background: #87C120 !important;
-    }
+.topFloatDiv td {
+    background: #87C120 !important;
+}
+
+.topFloatDiv::-webkit-resizer {
+    background-color: #ccc;
+    width: 10px;
+    height: 30px;
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform: translate(-50%, 50%);
+    will-change: transform;
+    /* 提前告知浏览器位置即将变化 */
+    transform: translateZ(0);
+    /* 开启硬件加速 */
 }
 
 @keyframes stickyAnimation {

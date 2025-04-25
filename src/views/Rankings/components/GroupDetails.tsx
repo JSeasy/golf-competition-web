@@ -103,7 +103,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
                 <table className="statistics-table" style={{ height: '40%' }}>
                   <thead>
                     <tr>
-                      <th rowSpan={2}>组</th>
+                      <th rowSpan={2} style={{width:"10%"}}>组</th>
                       <th rowSpan={2}>球员</th>
                       {standardData?.map.map((item: any, index: number) =>
                         index < 9 ? <th key={index}>{index + 1}</th> : null

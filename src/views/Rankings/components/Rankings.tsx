@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GetPlayerAllDataApi } from "../common/services";
 import "./Ranking.less";
-import { Button, Select } from "antd";
+import { Button, Modal, Select } from "antd";
 import {
   VerticalAlignTopOutlined,
   VerticalAlignMiddleOutlined
@@ -34,6 +34,8 @@ const Rankings = () => {
   const topFloatList = useRef<any>([])
 
   const [showTableArr, setShowTableArr] = useState<any>([])
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [sortedRankingList, setsortedRankingList] = useState<any>([])
 
   useEffect(() => {
     handleGetDataList(1)
@@ -54,7 +56,7 @@ const Rankings = () => {
         }
         // setRankingList(dataListRanking(data.playerAllData))
         // setTatalPage(data.pageInfo.totalItems);
-
+        YourComponent(data.playerAllData)
         if (sortRule == '排名') {
           setRankingList(dataListRanking(data.playerAllData))
         } else if (sortRule == '组') {
@@ -226,10 +228,20 @@ const Rankings = () => {
     setShowTableArr(value)
     console.log(value);
 
-    console.log(rankingList?.filter(item =>
-      showTableArr.some(showItem => showItem === item.groupId)
+    console.log(rankingList?.filter((item: any) =>
+      showTableArr.some((showItem: any) => showItem === item.groupId)
     ));
 
+  };
+
+  const YourComponent = (rankingList: any) => {
+    // 去重操作
+    const uniqueRankingList = Array.from(
+      new Map(rankingList.map((item: any) => [item.groupId, item])).values()
+    );
+    // 排序操作
+    const sortedRankingList = uniqueRankingList.sort((a: any, b: any) => a.groupId - b.groupId);
+    setsortedRankingList(sortedRankingList)
   };
 
   return (
@@ -238,7 +250,7 @@ const Rankings = () => {
         <div style={{ padding: "10px 20px", boxSizing: "border-box", height: '100%' }}>
           <div className="statistical-content">
             <div className="statistical-rankings">
-              <div style={{ height: '70%' }}>
+              <div style={{ height: '100%' }}>
                 <table className="statistics-table rankingListDiv">
                   <thead>
                     <tr>
@@ -277,6 +289,7 @@ const Rankings = () => {
                                 onClick={() => {
                                   setGroupFlag(true)
                                   setGroupId(item.groupId)
+                                  setIsModalOpen(true)
                                 }}
                               >
                                 <td
@@ -358,6 +371,7 @@ const Rankings = () => {
                           onClick={() => {
                             setGroupFlag(true)
                             setGroupId(item.groupId)
+                            setIsModalOpen(true)
                           }}
                         >
                           <td
@@ -435,15 +449,21 @@ const Rankings = () => {
                   </tbody>
                 </table>
               </div>
-              <div style={{ height: '30%' }}>
-                <div style={{ width: '100%', height: '100%' }}>
+              <div>
+                <Modal width={1000} open={isModalOpen} onOk={() => {
+                  setIsModalOpen(true)
+                }} onCancel={() => {
+                  setIsModalOpen(false)
+                }}
+                  footer={null}
+                >
                   <GroupDetails
                     groupFlag={groupFlag}
                     groupId={groupId}
                     refurbish={refurbish}
                     onGroupFlagChange={handleGroupFlagChange}
                   />
-                </div>
+                </Modal>
               </div>
             </div>
             <div style={{ flex: '1', overflowX: 'auto', }}>
@@ -454,7 +474,7 @@ const Rankings = () => {
                 title="选择组"
                 onChange={handleChange}
               >
-                {rankingList.map((v, i) => (
+                {sortedRankingList.map((v, i) => (
                   <Option key={i} value={v.groupId}>
                     {v.groupName}
                   </Option>
@@ -466,15 +486,15 @@ const Rankings = () => {
                     ? (() => {
                       const uniqueGroupIds = new Set();
                       return rankingList
-                        .filter((v) => showTableArr.some((item) => item === v.groupId))
-                        .filter((v) => {
+                        .filter((v: any) => showTableArr.some((item: any) => item === v.groupId))
+                        .filter((v: any) => {
                           if (!uniqueGroupIds.has(v.groupId)) {
                             uniqueGroupIds.add(v.groupId);
                             return true;
                           }
                           return false;
                         })
-                        .map((v, i) => (
+                        .map((v: any, i: number) => (
                           <div key={i}>
                             <GroupDetails
                               groupFlag={groupFlag}
