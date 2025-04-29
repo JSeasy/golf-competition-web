@@ -53,7 +53,7 @@ body {
 
 .statistical-content .statistical-rankings {
   margin-right: 20px;
-  width: 45%;
+  width: 35%;
 }
 
 .statistical-content .statistical-rankings .statistics-table .rankings {
@@ -103,6 +103,7 @@ body {
     height: 100% !important;
     overflow-y: auto;
 
+
     tr {
       width: 100% !important;
       display: inline-block;
@@ -122,10 +123,17 @@ body {
   border-collapse: collapse;
 }
 
+.statusDiv {
+  width: 100%;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0px;
+}
+
 .statistics-table th,
 .statistics-table td {
   /* width:20rpx; */
-  padding: 8px;
+  padding: 5px 8px;
   text-align: center;
   box-sizing: border-box;
 }
@@ -159,6 +167,7 @@ body {
 .statistical-content .statistical-achievements td {
   background-color: #d9edff;
   height: 40px;
+  font-weight: 900;
 }
 
 .statistical-content .statistical-achievements .out-in {
@@ -173,7 +182,6 @@ body {
 .statistical-content .statistical-achievements .statistics-table .playerName {
   background-color: #C3EEF5;
   padding: 0 5px 0 5px;
-  font-weight: bold;
   width: 150px;
   text-align: center;
   box-size: border-box;
@@ -192,6 +200,24 @@ body {
 
 .statistical-content .statistical-achievements .statistics-table .holeScore {
   background-color: #f3fbff !important;
+}
+
+.statistical-content .statistical-achievements .statistics-table .birdie {
+  color: red !important;
+}
+
+.statistical-content .statistical-achievements .statistics-table .eagle {
+  background: #004080 !important;
+  color: white;
+}
+
+.statistical-content .statistical-achievements .statistics-table .bogies {
+  background: #FFFF00 !important;
+  color: red;
+}
+
+.statistical-content .statistical-achievements .statistics-table .pars {
+  color: blue;
 }
 
 .statistical-content .statistical-achievements .statistics-table .highlight {

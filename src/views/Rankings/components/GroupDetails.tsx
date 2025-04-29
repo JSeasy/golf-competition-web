@@ -103,7 +103,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
                 <table className="statistics-table" style={{ height: '40%' }}>
                   <thead>
                     <tr>
-                      <th rowSpan={2} style={{width:"10%"}}>组</th>
+                      <th rowSpan={2} style={{ width: "10%" }}>组</th>
                       <th rowSpan={2}>球员</th>
                       {standardData?.map.map((item: any, index: number) =>
                         index < 9 ? <th key={index}>{index + 1}</th> : null
@@ -150,22 +150,32 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
                               {/* {!item.status ? ' (已退赛)' : ''} */}
                             </td>
                             {item.map &&
-                              item.map.map((i: any, index1: number) =>
-                                index1 < 9 ? (
-                                  <td className='holeScore' key={index1}>
+                              item.map.map((i: any, index1: number) => {
+                                console.log(standardData?.map[index1] - i);
+
+                                const className = index1 < 9
+                                  ? (standardData?.map[index1] - i == 1 ? 'birdie' : standardData?.map[index1] - i == -2 ? 'eagle' : standardData?.map[index1] - i == -1 ? 'pars' : standardData?.map[index1] - i >= 1 && i != 0 ? 'bogies' : i == 0 ? 'holeScore' : 'holeScore')
+                                  : null;
+                                return className ? (
+                                  <td className={className} key={index1}>
                                     {i}
                                   </td>
-                                ) : null
-                              )}
+                                ) : null;
+                              })}
                             <td className="out-in">{item.out}</td>
                             {item.map &&
-                              item.map.map((i: any, index1: number) =>
-                                index1 >= 9 ? (
-                                  <td className='holeScore' key={index1} >
+                              item.map.map((i: any, index1: number) => {
+                                console.log(standardData?.map[index1] - i);
+
+                                const className = index1 >= 9
+                                  ? (standardData?.map[index1] - i == 1 ? 'birdie' : standardData?.map[index1] - i == -2 ? 'eagle' : standardData?.map[index1] - i == -1 ? 'pars' : standardData?.map[index1] - i >= 1 && i != 0 ? 'bogies' : i == 0 ? 'holeScore' : 'holeScore')
+                                  : null;
+                                return className ? (
+                                  <td className={className} key={index1}>
                                     {i}
                                   </td>
-                                ) : null
-                              )}
+                                ) : null;
+                              })}
                             <td className="out-in">{item.in}</td>
                             {/* <td>{item.todayScore}</td> */}
                             <td className="totalScore">{item.totalScore}</td>

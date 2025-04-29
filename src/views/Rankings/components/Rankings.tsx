@@ -251,32 +251,30 @@ const Rankings = () => {
           <div className="statistical-content">
             <div className="statistical-rankings">
               <div style={{ height: '100%' }}>
+                <div className="statusDiv">
+                  <Button onClick={handleGetDataList}>手动刷新</Button>
+                  <Select
+                    style={{ width: '80px' }}
+                    defaultValue={'5s'}
+                    options={[
+                      { value: '3000', label: '3s' },
+                      { value: '5000', label: '5s' },
+                      { value: '10000', label: '10s' }
+                    ]}
+                    onChange={(value) => {
+                      setRefurbish(value)
+                    }}
+                  />
+                  <Button onClick={dateListIdSortFun}>排名排序</Button>
+                  <Button onClick={dateListgradeSortFun}>组排序</Button>
+                </div>
                 <table className="statistics-table rankingListDiv">
                   <thead>
-                    <tr>
+                    {/* <tr>
                       <th style={{ height: "80px" }} rowSpan={2}>
-                        <div className="top-refresh">
-                          <Button onClick={handleGetDataList}>手动刷新</Button>
-                          <Select
-                            style={{ width: '80px' }}
-                            defaultValue={'5s'}
-                            options={[
-                              { value: '3000', label: '3s' },
-                              { value: '5000', label: '5s' },
-                              { value: '10000', label: '10s' }
-                            ]}
-                            onChange={(value) => {
-                              setRefurbish(value)
-                            }}
-                          />
-                        </div>
                         排行榜
-                        <div className="top-sort">
-                          <Button onClick={dateListIdSortFun}>排名排序</Button>
-                          <Button onClick={dateListgradeSortFun}>组排序</Button>
-                        </div>
                       </th>
-                    </tr>
+                    </tr> */}
                   </thead>
 
                   <tbody>
@@ -466,26 +464,29 @@ const Rankings = () => {
                 </Modal>
               </div>
             </div>
-            <div style={{ flex: '1', overflowX: 'auto', }}>
-              <Select
-                mode="multiple"
-                style={{ width: '100%' }}
-                placeholder="Please select"
-                title="选择组"
-                onChange={handleChange}
-              >
-                {sortedRankingList.map((v, i) => (
-                  <Option key={i} value={v.groupId}>
-                    {v.groupName}
-                  </Option>
-                ))}
-              </Select>
+            <div style={{ flex: '1', overflowX: 'auto' }}>
+              <div style={{ width: '100%', padding: '10px 0px' }}>
+                <Select
+                  mode="multiple"
+                  style={{ width: '100%' }}
+                  placeholder="Please select"
+                  title="选择组"
+                  onChange={handleChange}
+                >
+                  {sortedRankingList.map((v: any, i: number) => (
+                    <Option key={i} value={v.groupId}>
+                      {v.groupName}
+                    </Option>
+                  ))}
+                </Select>
+              </div>
               <div style={{ height: '90%', overflowX: 'auto', overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
                 {
                   rankingList && showTableArr
                     ? (() => {
                       const uniqueGroupIds = new Set();
-                      return rankingList
+                      // 筛选出符合条件且去重后的元素
+                      const filteredRankingList = sortedRankingList
                         .filter((v: any) => showTableArr.some((item: any) => item === v.groupId))
                         .filter((v: any) => {
                           if (!uniqueGroupIds.has(v.groupId)) {
@@ -493,17 +494,25 @@ const Rankings = () => {
                             return true;
                           }
                           return false;
-                        })
-                        .map((v: any, i: number) => (
-                          <div key={i}>
-                            <GroupDetails
-                              groupFlag={groupFlag}
-                              groupId={v.groupId}
-                              refurbish={refurbish}
-                              onGroupFlagChange={handleGroupFlagChange}
-                            />
-                          </div>
-                        ));
+                        });
+
+                      // 按照 showTableArr 中的顺序排序
+                      const sortedByShowTableArr = showTableArr
+                        .map((groupId: any) =>
+                          filteredRankingList.find((item: any) => item.groupId === groupId)
+                        )
+                        .filter((item: any) => item !== undefined);
+
+                      return sortedByShowTableArr.map((v: any, i: number) => (
+                        <div key={v.groupId}>
+                          <GroupDetails
+                            groupFlag={groupFlag}
+                            groupId={v.groupId}
+                            refurbish={refurbish}
+                            onGroupFlagChange={handleGroupFlagChange}
+                          />
+                        </div>
+                      ));
                     })()
                     : null
                 }
