@@ -8,101 +8,109 @@ import NoFound from '@/views/errorPage/404'
 import { LayoutIndex } from "./constant";
 
 // 导入modules文件夹下的所有路由文件
-const metaRouters=import.meta.glob('./modules/*.tsx',{eager:true})
+const metaRouters = import.meta.glob('./modules/*.tsx', { eager: true })
 
 // 处理路由
-export const routerArray:RouteObject[]=[]
-Object.keys(metaRouters).forEach((item:string)=>{
-Object.keys(metaRouters[item] as any).forEach(key=>{
-  routerArray.push(...(metaRouters[item] as any)[key])
-})
+export const routerArray: RouteObject[] = []
+Object.keys(metaRouters).forEach((item: string) => {
+  Object.keys(metaRouters[item] as any).forEach(key => {
+    routerArray.push(...(metaRouters[item] as any)[key])
+  })
 })
 
 
-export const rootRouter=[
+export const rootRouter = [
   {
-    path:'/',
-    element:<Navigate to="/login"/>
+    path: '/',
+    element: <Navigate to="/login" />
   },
   {
-    path:'/login',
-    element:lazyLoad(React.lazy(()=>import('@/views/Login'))),
-    meta:{
-      requireAuth:false,
-      toitle:"登录",
-      key:'login'
+    path: '/login',
+    element: lazyLoad(React.lazy(() => import('@/views/Login'))),
+    meta: {
+      requireAuth: false,
+      toitle: "登录",
+      key: 'login'
     }
   },
   {
-    element:<LayoutIndex />,
-    meta:{
-      title:"Loading"
+    element: <LayoutIndex />,
+    meta: {
+      title: "Loading"
     },
-    children:[
+    children: [
       {
-        path:'/loading',
-        element:lazyLoad(React.lazy(()=>import('@/views/Loading'))),
-        meta:{
-          title:"Loading",
-          key:'loading'
+        path: '/loading',
+        element: lazyLoad(React.lazy(() => import('@/views/Loading'))),
+        meta: {
+          title: "Loading",
+          key: 'loading'
         }
       }
     ]
   },
   ...routerArray,
   {
-    path:"/rank/:leagueId",
-    element:lazyLoad(React.lazy(()=>import('@/views/Rank/index'))),
+    path: "/rank/:leagueId",
+    element: lazyLoad(React.lazy(() => import('@/views/Rank/index'))),
   },
   {
-    path:"/statistics",
-    element:lazyLoad(React.lazy(()=>import('@/views/Statistics/index'))),
+    path: "/ranks/:leagueId",
+    element: lazyLoad(React.lazy(() => import('@/views/Ranks/index'))),
   },
   {
-    path:"/dataStatistics",
-    element:lazyLoad(React.lazy(()=>import('@/views/Statistics/components/Detail'))),
+    path: "/ranks/Details/:leagueId",
+    element: lazyLoad(React.lazy(() => import('@/views/Ranks/components/Details'))),
   },
   {
-    path:"/mobilePhone",
-    element:lazyLoad(React.lazy(()=>import('@/views/Mobile/index'))),
+    path: "/statistics",
+    element: lazyLoad(React.lazy(() => import('@/views/Statistics/index'))),
   },
   {
-    path:"/forgetPassWord",
-    element:lazyLoad(React.lazy(()=>import('@/views/forgetPassWord/index'))),
+    path: "/dataStatistics",
+    element: lazyLoad(React.lazy(() => import('@/views/Statistics/components/Detail'))),
   },
   {
-    path:"/resetPassWord",
-    element:lazyLoad(React.lazy(()=>import('@/views/resetPassWord/index'))),
+    path: "/mobilePhone",
+    element: lazyLoad(React.lazy(() => import('@/views/Mobile/index'))),
   },
   {
-    path:"/rankingsStatistics",
-    element:lazyLoad(React.lazy(()=>import('@/views/Rankings/index'))),
+    path: "/forgetPassWord",
+    element: lazyLoad(React.lazy(() => import('@/views/forgetPassWord/index'))),
   },
   {
-    path:"/rankings",
-    element:lazyLoad(React.lazy(()=>import('@/views/Rankings/components/Rankings'))),
+    path: "/resetPassWord",
+    element: lazyLoad(React.lazy(() => import('@/views/resetPassWord/index'))),
   },
   {
-    path:"/groupDetails",
-    element:lazyLoad(React.lazy(()=>import('@/views/Rankings/components/GroupDetails'))),
+    path: "/rankingsStatistics",
+    element: lazyLoad(React.lazy(() => import('@/views/Rankings/index'))),
   },
   {
-    path:"*",
-    element:<Navigate to="/404"/>
+    path: "/rankings",
+    element: lazyLoad(React.lazy(() => import('@/views/Rankings/components/Rankings'))),
   },
   {
-    path:"/404",
-    element:<NoFound/>
+    path: "/groupDetails",
+    element: lazyLoad(React.lazy(() => import('@/views/Rankings/components/GroupDetails'))),
   },
   {
-    path:"/403",
-    element:<NoPermission/>
+    path: "*",
+    element: <Navigate to="/404" />
   },
- 
+  {
+    path: "/404",
+    element: <NoFound />
+  },
+  {
+    path: "/403",
+    element: <NoPermission />
+  },
+
 ]
 
-const Router=()=>{
-  const routes=useRoutes(rootRouter)
+const Router = () => {
+  const routes = useRoutes(rootRouter)
   return routes
 }
 export default Router

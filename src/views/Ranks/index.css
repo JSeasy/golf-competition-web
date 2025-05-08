@@ -1,0 +1,78 @@
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-cell,
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-thead>tr>th,
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-tbody>tr>th,
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper .ant-table-tbody>tr>td,
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper tfoot>tr>th,
+:where(.css-dev-only-do-not-override-m4timi).ant-table-wrapper tfoot>tr>td {
+  padding: 16px 8px;
+}
+
+th {
+  border-bottom: 2px solid #000 !important;
+  color: #727272 !important;
+}
+
+:where(.css-dev-only-do-not-override-m4timi).ant-btn-primary {
+  /* background:#3F8263 !important; */
+}
+
+:where(.css-dev-only-do-not-override-m4timi).ant-tabs {
+  margin-top: 14px;
+}
+
+.selected_div {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 10px;
+
+  .ant-select-selector {
+    border-radius: 20px;
+    height: 40px;
+  }
+
+  button {
+    border-radius: 20px;
+  }
+}
+
+.tabs_div {
+  .ant-tabs {
+    width: 100%;
+
+    .ant-tabs-nav-wrap {
+      width: 100%;
+
+      .ant-tabs-nav-list {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+
+        .ant-tabs-tab-active {
+          background: #225A2B;
+
+          .ant-tabs-tab-btn {
+            width: 100%;
+            text-align: center;
+            color: white;
+          }
+        }
+
+        .ant-tabs-tab {
+          border-radius: 20px;
+          height: 30px;
+
+          .ant-tabs-tab-btn {
+            width: 100%;
+            text-align: center;
+          }
+        }
+      }
+    }
+  }
+
+  .ant-tabs-tab {
+    width: 22%;
+  }
+}
