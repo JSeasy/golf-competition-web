@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Table, InputNumber, Space, Button, Select, message } from 'antd';
+import { Table, InputNumber, Space, Button, Select, message, Input } from 'antd';
 import { GetScheduleIdListApi, PostUpdateOrderpi, UpdateScheduleStatus } from '../Schedule/common/services';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -30,6 +30,7 @@ const Sort = () => {
               playerId: i.playerId,
               playerName: i.playerName,
               orderNum: i.orderNum,
+              playerStatus: i.playerStatus
             })
           })
         })
@@ -157,8 +158,8 @@ const Sort = () => {
     },
     {
       title: '状态',
-      dataIndex: 'groupId',
-      key: 'groupId',
+      dataIndex: 'playerStatus',
+      key: 'playerStatus',
       render: (text, record, index) => {
         const obj = {
           children: (
