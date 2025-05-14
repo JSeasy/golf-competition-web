@@ -390,7 +390,7 @@ const Rankings = () => {
                             {
                               gradeSortCut ?
                                 <div style={{ display: 'flex', width: '40%' }}>
-                                  <div style={{ display: 'inline-block', width: '60%' }}>
+                                  <div style={{ display: 'inline-block', width: '60%', wordBreak: 'break-all', whiteSpace: 'normal', overflowWrap: 'break-word' }}>
                                     {item.playerName}
                                   </div>
                                   <div style={{ color: '#3370FF', width: '40%' }}>(
