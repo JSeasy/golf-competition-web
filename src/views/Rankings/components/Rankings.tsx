@@ -152,7 +152,7 @@ const Rankings = () => {
           return a.orderNum - b.orderNum; // groupId 相同时，orderNum 升序
         } else {
           return b.orderNum - a.orderNum; // groupId 相同时，orderNum 降序
-      }
+        }
       }
 
       return groupIdResult;
@@ -332,16 +332,16 @@ const Rankings = () => {
                                           }
                                           )</div>
                                       </div> :
-                                      <div style={{ color: '#3370FF', width: '40%' }}>
+                                  <div style={{ color: '#3370FF', width: '40%' }}>
                                         <div style={{ display: 'inline-block', width: '40%' }}>
-                                          ({item.groupName})
-                                        </div>
+                                      ({item.groupName})
+                                    </div>
                                         <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
-                                          {
-                                            item.playerName
-                                          }
-                                        </div>
-                                      </div>
+                                      {
+                                        item.playerName
+                                      }
+                                    </div>
+                                  </div>
                                   }
                                   <div style={{ width: '20%' }}>
                                     <span style={{ color: '#526377', marginLeft: '10px' }}>
@@ -358,11 +358,11 @@ const Rankings = () => {
                                     </span>
                                   </div>
                                   <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
-                                  <span
-                                    style={{ color: "rgb(8 152 19)" }}
-                                  >
-                                    {item.totalScore}
-                                  </span>
+                                    <span
+                                      style={{ color: "rgb(8 152 19)" }}
+                                    >
+                                      {item.totalScore}
+                                    </span>
                                     <span
                                       style={{ color: "rgb(8 152 19)" }}
                                     >
@@ -409,16 +409,16 @@ const Rankings = () => {
                             }}
                             src={item.nationalFlag}
                           /> */}
-                                <div style={{ color: '#3370FF', width: '40%' }}>
+                            <div style={{ color: '#3370FF', width: '40%' }}>
                               <div style={{ display: 'inline-block', width: '30%', }}>
-                                    ({item.groupName})
-                                  </div>
+                                ({item.groupName})
+                              </div>
                               <div style={{ display: 'inline-block', width: '70%', color: '#000', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
-                                    {
-                                      item.playerName
-                                    }
-                                  </div>
-                                </div>
+                                {
+                                  item.playerName
+                                }
+                              </div>
+                            </div>
                             <div style={{ width: '20%' }}>
                               <span style={{ color: '#526377', marginLeft: '10px' }}>
                                 洞:
@@ -434,11 +434,11 @@ const Rankings = () => {
                               </span>
                             </div>
                             <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
-                            <span
-                              style={{ color: "rgb(8 152 19)" }}
-                            >
-                              {item.totalScore}
-                            </span>
+                              <span
+                                style={{ color: "rgb(8 152 19)" }}
+                              >
+                                {item.totalScore}
+                              </span>
                               <span
                                 style={{ color: "rgb(8 152 19)" }}
                               >
