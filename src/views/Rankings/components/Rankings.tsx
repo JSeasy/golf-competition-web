@@ -138,12 +138,27 @@ const Rankings = () => {
     }
     // 复制一份原数组，避免直接修改原数组
     const sortedData = [...data].sort((a, b) => {
+      // 第一步：比较 groupId
+      let groupIdResult;
       if (gradeSortFlag.current) {
-        return a.groupId - b.groupId;
+        groupIdResult = a.groupId - b.groupId; // 升序
       } else {
-        return b.groupId - a.groupId;
+        groupIdResult = b.groupId - a.groupId; // 降序
       }
+
+      // 如果 groupId 相同，则比较 orderNum
+      if (groupIdResult === 0) {
+        if (gradeSortFlag.current) {
+          return a.orderNum - b.orderNum; // groupId 相同时，orderNum 升序
+        } else {
+          return b.orderNum - a.orderNum; // groupId 相同时，orderNum 降序
+      }
+      }
+
+      return groupIdResult;
     });
+    console.log(sortedData);
+
     const newTopFloatList: any[] = [];
     const newSortedData: any[] = [];
     sortedData.forEach((item) => {
@@ -292,7 +307,7 @@ const Rankings = () => {
                               >
                                 <td
                                   className="rankings"
-                                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '10px', height: 'auto' }}
+                                  style={{ display: 'flex', alignItems: 'center', padding: '10px', height: 'auto' }}
                                 >
                                   <span style={{ marginRight: "20px", color: "#526377", width: '5%' }}>
                                     {item.leagueRank}
@@ -342,11 +357,18 @@ const Rankings = () => {
                                       }
                                     </span>
                                   </div>
+                                  <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
                                   <span
                                     style={{ color: "rgb(8 152 19)" }}
                                   >
                                     {item.totalScore}
                                   </span>
+                                    <span
+                                      style={{ color: "rgb(8 152 19)" }}
+                                    >
+                                      {item.todayScore}
+                                    </span>
+                                  </div>
                                   <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
                                     onClick={(event) => {
                                       event.stopPropagation()
@@ -374,9 +396,9 @@ const Rankings = () => {
                         >
                           <td
                             className="rankings"
-                            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-around', padding: '10px', height: 'auto' }}
+                            style={{ display: 'flex', alignItems: 'center', padding: '10px', height: 'auto' }}
                           >
-                            <span style={{ marginRight: "20px", color: "#526377", width: '5%' }}>
+                            <span style={{ marginRight: "20px", color: "#526377", width: '5%', textAlign: 'center' }}>
                               {item.leagueRank}
                             </span>
                             {/* <img
@@ -387,29 +409,16 @@ const Rankings = () => {
                             }}
                             src={item.nationalFlag}
                           /> */}
-                            {
-                              gradeSortCut ?
-                                <div style={{ display: 'flex', width: '40%' }}>
-                                  <div style={{ display: 'inline-block', width: '60%', wordBreak: 'break-all', whiteSpace: 'normal', overflowWrap: 'break-word' }}>
-                                    {item.playerName}
-                                  </div>
-                                  <div style={{ color: '#3370FF', width: '40%' }}>(
-                                    {
-                                      item.groupName
-                                    }
-                                    )</div>
-                                </div> :
                                 <div style={{ color: '#3370FF', width: '40%' }}>
-                                  <div style={{ display: 'inline-block', width: '40%' }}>
+                              <div style={{ display: 'inline-block', width: '30%', }}>
                                     ({item.groupName})
                                   </div>
-                                  <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
+                              <div style={{ display: 'inline-block', width: '70%', color: '#000', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
                                     {
                                       item.playerName
                                     }
                                   </div>
                                 </div>
-                            }
                             <div style={{ width: '20%' }}>
                               <span style={{ color: '#526377', marginLeft: '10px' }}>
                                 洞:
@@ -424,11 +433,18 @@ const Rankings = () => {
                                 }
                               </span>
                             </div>
+                            <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
                             <span
                               style={{ color: "rgb(8 152 19)" }}
                             >
                               {item.totalScore}
                             </span>
+                              <span
+                                style={{ color: "rgb(8 152 19)" }}
+                              >
+                                {item.todayScore}
+                              </span>
+                            </div>
                             <span style={{ color: "rgb(8 152 19)", marginLeft: '10px' }}
                               onClick={(event) => {
                                 event.stopPropagation()
