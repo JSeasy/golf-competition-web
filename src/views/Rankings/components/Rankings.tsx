@@ -250,7 +250,7 @@ const Rankings = () => {
         <div style={{ padding: "10px 20px", boxSizing: "border-box", height: '100%' }}>
           <div className="statistical-content">
             <div className="statistical-rankings">
-              <div style={{ height: '100%' }}>
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <div className="statusDiv">
                   <Button onClick={handleGetDataList}>手动刷新</Button>
                   <Select
