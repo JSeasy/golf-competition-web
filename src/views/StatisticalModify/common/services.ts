@@ -80,7 +80,7 @@ import { TAccountList, TStatisticalModifyList } from './typing'
 /**
  * @description 获取统计列表数据
  */
-  export const GetStatisticalModifyListApi = (params: {leagueId:any,scheduleId:number}): Promise<any> =>{
+  export const GetStatisticalModifyListApi = (params: {leagueId:any,scheduleId:number,pageNum:number,pageSize:number}): Promise<any> =>{
     return Post('/api/getHolesScore', { params })
   }
 /**

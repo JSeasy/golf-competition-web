@@ -3,9 +3,17 @@ import { Button, Input, InputNumber, message, Popconfirm, Select, Space, Table }
 import {  GetByLeagueIdGroupApi, GetScheduleAsMatchListApi, GetStatisticalModifyListApi, UpdateStatisticalModifyListApi } from "./common/services";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { getMatchList } from "@/store/match";
+import styled from 'styled-components';
 import { type } from './../../utils/request';
 
-const SeasonModification = () => {
+interface NumericInputProps {
+  style: React.CSSProperties;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+const SeasonModification = (props: NumericInputProps) => {
+  const { value, onChange } = props;
   const dispatch = useAppDispatch()
   const userStore = useAppSelector(state => state.match)
   useEffect(() => {
@@ -36,8 +44,8 @@ const SeasonModification = () => {
       name: "新建排名",
     },
   ];
-  let arr1=[]
-  let arr2=[]
+  const arr1=[]
+  const arr2=[]
   for(let i=1;i<10;i++){
     arr1.push(
       {
@@ -135,7 +143,7 @@ const SeasonModification = () => {
             console.log('编辑的行数据:', prevDataSource[index]);
       
             // 这里可以执行对找到的项进行的操作
-            let newDataSource:any = prevDataSource.map((i: any) => {
+            const newDataSource:any = prevDataSource.map((i: any) => {
               i.isProhibited=true
               if (i.playerId === item.playerId) {
                 // 更新 isUpdate 状态为 true
@@ -188,6 +196,7 @@ const SeasonModification = () => {
           item.playerId=obj.playerId
           item.playerName=obj.playerName
           item.holeNum=item.holeNumber
+          item.userType=1
           delete item['score'];
         })
         
@@ -195,7 +204,7 @@ const SeasonModification = () => {
         return updatedDataSource; // 返回新的数据源
       });
   
-      handleScheduleChange(obj.holeDataList[0].scheduleId)
+      handleScheduleChange(obj.holeDataList[0].scheduleId,pagination.current, pagination.pageSize)
       // 假设您有一个更新 API 进行保存
       const newHoleDataList = obj.holeDataList.filter((item:any) => {
         return item.strokes || item.strokes=='0'
@@ -203,9 +212,9 @@ const SeasonModification = () => {
       const {data,status}=await UpdateStatisticalModifyListApi(newHoleDataList)
       if(status===200){
         message.success('修改成功');
-        handleScheduleChange(obj.holeDataList[0].scheduleId)
+        handleScheduleChange(obj.holeDataList[0].scheduleId,pagination.current, pagination.pageSize)
       }else{
-        handleScheduleChange(obj.holeDataList[0].scheduleId)
+        handleScheduleChange(obj.holeDataList[0].scheduleId,pagination.current, pagination.pageSize)
         
       }
 
@@ -223,7 +232,7 @@ const SeasonModification = () => {
         console.log('编辑的行数据:', prevDataSource[index]);
   
         // 这里可以执行对找到的项进行的操作
-        let newDataSource:any = prevDataSource.map((i: any) => {
+        const newDataSource:any = prevDataSource.map((i: any) => {
           if (i.playerId === item.playerId) {
             // 更新 isUpdate 状态为 true
             return { ...i, isUpdate: false };
@@ -282,7 +291,13 @@ const SeasonModification = () => {
   }
 
 // 选择赛程
-  const handleScheduleChange=async(value:number)=>{
+  const handleScheduleChange=async(value:number,pageNum:number, pageSize:number)=>{
+    console.log(pagination,pageNum,pageSize)
+    // if(!pageNum){
+    //   pageNum=pagination.current
+    //   pageSize= pagination.pageSize
+    // }
+    // console.log(pageNum,pageSize,'------')
 
     setScheduleId(value)
     try{
@@ -290,25 +305,25 @@ const SeasonModification = () => {
         message.error('请先选择赛事')
       }
 
-      const {data,status}=await GetStatisticalModifyListApi({leagueId:leagueId,scheduleId: value})
+      const {data,status}=await GetStatisticalModifyListApi({leagueId:leagueId,scheduleId: value,pageNum:pageSize?pageNum:pagination.current,pageSize:pageSize?pageSize:pagination.pageSize})
 
         if(status===200){ 
           setColumnsList([])
           setDataSource([])
           setRriginalDataSource([])
-          let dataList:any=[]      
+          const dataList:any=[]      
           if(data?.length){
             // let leagueScoreArr=[]
-            let hole1:any=[]
-            let hole2:any=[]
+            const hole1:any=[]
+            const hole2:any=[]
             for(let i=0;i<data[0].holeDataList.length;i++){
               if(i<9){
                 hole1.push(
                   {
-                    title: data[0].holeDataList[i].holeNumber,
+                    title: <div style={{ textAlign:'center'}}>{data[0].holeDataList[i].holeNumber}</div>,
                     children: [
                       {
-                        title: data[0].holeDataList[i].par,
+                        title: <div style={{ color: '#22b204' ,textAlign:'center'}}>{data[0].holeDataList[i].par}</div>,
                         dataIndex: data[0].holeDataList[i].holeNumber,
                         key: data[0].holeDataList[i].holeNumber,
                         render: (_, record) => (
@@ -318,11 +333,14 @@ const SeasonModification = () => {
                     defaultValue={record[data[0].holeDataList[i].holeNumber]}
                     ref={(input) => (inputRefs.current[data[0].holeDataList[i].holeNumber] = input)}
                     onKeyUp={() => handleInputChange(data[0].holeDataList[i].holeNumber)} 
+                    onChange={handleChange}
+                    onBlur={handleBlur}
                     placeholder=""
                     maxLength={16}
                     style={{padding:'0',width:'50px'}}
                   />:
-                  record[data[0].holeDataList[i].holeNumber]
+                  <div  style={{backgroundColor: getBgColor(record[data[0].holeDataList[i].holeNumber],data[0].holeDataList[i].par),textAlign:'center',color:getColor(record[data[0].holeDataList[i].holeNumber],data[0].holeDataList[i].par)}}>{record[data[0].holeDataList[i].holeNumber]}</div>
+                  
                         ),
                       },
                     ],
@@ -333,10 +351,10 @@ const SeasonModification = () => {
               if(i>=9){
                 hole2.push(
                   {
-                    title: data[0].holeDataList[i].holeNumber,
+                    title: <div style={{ textAlign:'center'}}>{data[0].holeDataList[i].holeNumber}</div>,
                     children: [
                       {
-                        title: data[0].holeDataList[i].par,
+                        title: <div style={{ color: '#22b204',textAlign:'center' }}>{data[0].holeDataList[i].par}</div>,
                         dataIndex: data[0].holeDataList[i].holeNumber,
                         key: data[0].holeDataList[i].holeNumber,
                         render: (_, record) => (
@@ -346,11 +364,13 @@ const SeasonModification = () => {
                           defaultValue={record[data[0].holeDataList[i].holeNumber]}
                           ref={(input) => (inputRefs.current[data[0].holeDataList[i].holeNumber] = input)}
                           onKeyUp={() => handleInputChange(data[0].holeDataList[i].holeNumber)} 
+                          onChange={handleChange}
+                          onBlur={handleBlur}
                           placeholder=""
                           maxLength={16}
                           style={{padding:'0',width:'50px'}}
                         />:
-                        record[data[0].holeDataList[i].holeNumber]
+                        <div  style={{backgroundColor: getBgColor(record[data[0].holeDataList[i].holeNumber],data[0].holeDataList[i].par),textAlign:'center', color:getColor(record[data[0].holeDataList[i].holeNumber],data[0].holeDataList[i].par)}}>{record[data[0].holeDataList[i].holeNumber]}</div>
                         ),
                       },
                     ],
@@ -358,20 +378,6 @@ const SeasonModification = () => {
                 )
               }
             }
-            // for(let i=0;i<data[0].leagueScore.length;i++){
-            //   leagueScoreArr.push(
-            //     {
-            //       title: data[0].leagueScore[i].scheduleShortName,
-            //       children: [
-            //         {
-            //           title: data[0].leagueScore[i].par,
-            //                 dataIndex: data[0].leagueScore[i].scheduleShortName,
-            //                 key: data[0].leagueScore[i].scheduleShortName,
-            //         },
-            //       ],
-            //     }
-            //   )
-            // }
             setColumnsList([
               {
                 title: "Rank",
@@ -403,6 +409,9 @@ const SeasonModification = () => {
                     title: data[0].outData.par,
                     dataIndex: 'out',
                     key: 'out',
+                    render: (text, record) => (
+                      <div style={{fontWeight: 'bold'}}>{text}</div>
+                    ),
                   },
           
                 ],
@@ -415,6 +424,9 @@ const SeasonModification = () => {
                     title: data[0].inData.par,
                     dataIndex: 'in',
                     key: 'in',
+                    render: (text, record) => (
+                      <div style={{fontWeight: 'bold'}}>{text}</div>
+                    ),
                   },
           
                 ],
@@ -433,8 +445,8 @@ const SeasonModification = () => {
               ),
             }])
             data.forEach((item:any)=>{
-              let holeScore:any={}
-              let leagueScoreList:any={}
+              const holeScore:any={}
+              const leagueScoreList:any={}
               item.holeDataList.forEach((i:any) => {
                 // console.log(i)
                 leagueScoreList[`${i.holeNumber}`] = i.strokes?`${i.strokes}`:''
@@ -462,19 +474,37 @@ const SeasonModification = () => {
             
             setRriginalDataSource(dataList)
             if(groupIdRef.current){
-              let newData:any = dataList.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current));
+              const newData:any = dataList.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current));
               setDataSource(newData)
               return
             }
 
             setDataSource(dataList)
-            
+            setPagination({
+              current: data.pageNum,
+              pageSize: data.pageSize,
+              total:data.total
+            })
           }
         }
      
     }catch(error){
       console.log(error)
     }
+  }
+  
+  // 背景颜色设置
+  const getBgColor = (value:number,par:number) => {
+    if (Number(value) === Number(par) - 2) return '#FEFF54'; 
+    if (Number(value) === Number(par)+2) return '#8795AE';  
+    return '';  
+  };
+  const getColor= (value:number,par:number) => {
+    if (Number(value) === Number(par) - 1||Number(value) === Number(par) - 2) return '#DC1B20';  
+    if (Number(value) === Number(par)) return '#333';   
+    if (Number(value) === Number(par)+1) return '#2D68FE';  
+    if (Number(value) === Number(par)+2) return '#fff';  
+    return '';  
   }
 
   const handleLabel = (payload: any) => {
@@ -492,6 +522,22 @@ const SeasonModification = () => {
     const inputValue:any = inputRefs.current[holeNumber].input.value; // 获取当前输入框的值
     console.log(holeNumber,inputValue)
   }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value: inputValue } = e.target;
+    const reg = /^-?\d*(\.\d*)?$/;
+    if (reg.test(inputValue) || inputValue === '' || inputValue === '-') {
+      onChange(inputValue);
+    }
+  };
+
+  // '.' at the end or only '-' in the input box.
+  const handleBlur = () => {
+    let valueTemp = value;
+    if (value.charAt(value.length - 1) === '.' || value === '-') {
+      valueTemp = value.slice(0, -1);
+    }
+    onChange(valueTemp.replace(/0*(\d+)/, '$1'));
+  };
 
     //选择组
     const handleGroupChange=async (value:number)=>{
@@ -504,7 +550,7 @@ const SeasonModification = () => {
       if(!dataSource.length){
         message.error('请先选择赛事赛程！')
       }
-      let newData:any = originalDataSource.filter((item: any) => Number(item.groupId) === Number(value));
+      const newData:any = originalDataSource.filter((item: any) => Number(item.groupId) === Number(value));
       console.log(newData)
       setDataSource(newData)
 
@@ -515,36 +561,46 @@ const SeasonModification = () => {
         message.error('请先选择赛程！')
         return
       }
-      handleScheduleChange(scheduleId)
+      handleScheduleChange(scheduleId,pagination.current, pagination.pageSize)
     }
+
+        // 分页
+        const handleTableChange = (pagination:any) => {
+          handleScheduleChange(scheduleId,pagination.current, pagination.pageSize)
+          setPagination(pagination);
+        };
 
   
   return (
     <>
-      <Space style={{margin:'30px 0'}}>
+      <Space style={{margin:'10px 0'}}>
         <text>赛事</text>
         <Select
-          style={{ width: 392 }}
+          style={{ width:300 }}
           onChange={handleMatchChange}
           options={userStore.matchList}
         />
 
         <text>赛程</text>
         <Select
-          style={{ width: 392 }}
+          style={{ width: 300 }}
           onChange={handleScheduleChange}
           options={scheduleList}
         />
 
         <text>组</text>
         <Select
-          style={{ width: 392 }}
+          style={{ width: 300 }}
           onChange={handleGroupChange}
           options={groupList}
         />
 
         <Button type="primary"  onClick={handleRefreshData}>刷新数据</Button>
       </Space>
+      <Tips >
+        <div className="table-tips"><span >Eagle/-</span> <span >Birdie</span> <span>Par</span> <span>Bogey</span> <span >DBogey/+</span></div>
+      </Tips>
+      
       
 
       
@@ -566,6 +622,7 @@ const SeasonModification = () => {
         // rowKey={(record) => record.id}
         pagination={pagination}
         loading={loading}
+        onChange={handleTableChange}
       /> 
 
 
@@ -574,3 +631,45 @@ const SeasonModification = () => {
 };
 
 export default SeasonModification;
+
+const Tips = styled.div`
+  position: relative;
+  width: 100%;
+  height: 38px;
+  background: #fff;
+  .table-tips{
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  text-align: center;
+}
+.table-tips span{
+  display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.table-tips span:first-child {
+    color: #ab0304;
+    background: #feff54;
+}
+.table-tips span:nth-child(2) {
+    color: #ed8384;
+}
+.table-tips span:nth-child(3) {
+  border-right: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+    padding: 8px 0;
+}
+.table-tips span:nth-child(4) {
+  color: #2d68fe
+}
+.table-tips span:nth-child(5) {
+  color: #fff;
+  background-color: #8795ae;
+}
+
+
+
+`;
+
+
+

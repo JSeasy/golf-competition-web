@@ -137,7 +137,7 @@ const SeasonModification = () => {
       setSchedule(value)
       if (status === 200) {
         setOriginalDataSource(data)
-        let data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
+        const data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
         setPlayerData(data1)
         if(data1.length){
           const selected = data1[0]
@@ -366,7 +366,7 @@ const SeasonModification = () => {
       //   scheduleData: selectedPlayer.leagueStatistics, // 赛程数据
       // };
 
-      let data=leagueData
+      const data=leagueData
       data.leagueStatistics=selectedPlayer.leagueStatistics
      const {status}= await savePlayerDataApi(data); // 调用保存的 API
      if(status===200){
@@ -376,12 +376,12 @@ const SeasonModification = () => {
         scheduleId: schedule,
       });
       if (status === 200) {
-         let data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
+         const data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
         setPlayerData(data1)
         setOriginalDataSource(data1)
         setIsEditing(false);
         message.success('保存成功');
-        let playerId=playerIdRef.current
+        const playerId=playerIdRef.current
         handlePlayerClick(playerId,data1)
 
       }
@@ -410,12 +410,12 @@ const SeasonModification = () => {
         scheduleId: schedule,
       });
       if (status === 200) {
-        let data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
+        const data1=groupIdRef.current?data.filter((item: any) => Number(item.groupId) === Number(groupIdRef.current)):data
         setPlayerData(data1)
         setOriginalDataSource(data1)
         setIsEditing(false);
         // message.success('保存成功');
-        let playerId=playerIdRef.current
+        const playerId=playerIdRef.current
         handlePlayerClick(playerId,data1)
   
       }
@@ -461,21 +461,21 @@ const SeasonModification = () => {
         <Space>
           <span>赛事</span>
           <Select
-            style={{ width: 392 }}
+            style={{ width: 250 }}
             onChange={handleMatchChange}
             options={userStore.matchList}
             placeholder="请选择赛事"
           />
           <span>赛程</span>
           <Select
-            style={{ width: 392 }}
+            style={{ width: 250 }}
             onChange={handleScheduleChange}
             options={scheduleList}
             placeholder="请选择赛程"
           />
             <span>组</span>
         <Select
-          style={{ width: 392 }}
+          style={{ width: 250 }}
           onChange={handleGroupChange}
           options={groupList}
         />

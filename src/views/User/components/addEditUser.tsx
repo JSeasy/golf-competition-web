@@ -17,10 +17,30 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
   const [proUserForm] = Form.useForm();
   const [groupList, setGroupList] = useState([]);
   const [isGroupVisible, setIsGroupVisible] = useState(true); // 控制“关联分组”字段显示/隐藏
+  const [isHoleVisible, setIsHoleVisible] = useState(true); // 控制“绑定洞号”字段显示/隐藏
   const dispatch = useAppDispatch();
   const [isDisabled, setIsDisabled] = useState(false);
   const userStore = useAppSelector((state) => state.match);
-
+const hole=[
+  {value:1,label:1},
+  {value:2,label:2},
+  {value:3,label:3},
+  {value:4,label:4},
+  {value:5,label:5},
+  {value:6,label:6},
+  {value:7,label:7},
+  {value:8,label:8},
+  {value:9,label:9},
+  {value:10,label:10},
+  {value:11,label:11},
+  {value:12,label:12},
+  {value:13,label:13},
+  {value:14,label:14},
+  {value:15,label:15},
+  {value:16,label:16},
+  {value:17,label:17},
+  {value:18,label:18}
+]
   useEffect(() => {
     dispatch(getMatchList());
   }, [dispatch]);
@@ -29,6 +49,7 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
     proUserForm.resetFields();
     setIsDisabled(false);
     setIsGroupVisible(true);
+    setIsHoleVisible(true);
     if (id) {
       setIsDisabled(true);
       initFormData();
@@ -48,6 +69,7 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
         userName,
       });
       setIsGroupVisible(data.role === 26263443|| data.role === 65865298); 
+      setIsHoleVisible(data.role === 26267843); 
       handleMatchChange(data.leagueId);
     } catch (error) {
       console.log(error);
@@ -109,6 +131,7 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
     console.log(changedValues,'888')
     if (changedValues.role !== undefined) {
       setIsGroupVisible(changedValues.role === 26263443 || changedValues.role === 65865298); // 当角色为球洞录入人员时隐藏关联分组
+      setIsHoleVisible(changedValues.role === 26267843); 
     }
   };
 
@@ -156,11 +179,20 @@ const AddEditUser = ({ isUserVisible, id, title, handleUpdateVisible }: TProps) 
                 { value: 62651595, label: "后台管理员" },
                 { value: 65865298, label: "球员录入管理员"},
                 { value: 26263443, label: "球员录入人员(球童)" },
+                { value: 26267843, label: "果岭录入人员(球童)" },
                 { value: 64134621, label: "球洞录入人员" },
               ]}
             />
           </Form.Item>
-          {isGroupVisible && (
+          {/* {isHoleVisible && (
+          <Form.Item label="绑定洞号" name="holeNum" rules={[{ required: true, message: "请选择洞号" }]}>
+            <Select
+              style={{ width: 392 }}
+              options={hole}
+            />
+          </Form.Item>
+           )} */}
+          {(isGroupVisible || isHoleVisible) && (
             <Form.Item label="关联分组" name="groupId" rules={[{ required: true, message: "请选择组别" }]}>
               <Select style={{ width: 392 }} options={groupList} />
             </Form.Item>

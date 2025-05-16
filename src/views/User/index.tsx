@@ -51,6 +51,11 @@ const User = () => {
       dataIndex: "groupName",
       key: "groupName",
     },
+    // {
+    //   title: "关联洞号",
+    //   dataIndex: "holeNum",
+    //   key: "holeNum",
+    // },
     {
       title: "角色",
       dataIndex: "role",
@@ -91,7 +96,7 @@ const User = () => {
         pageNum,// 当前页码，从1开始 
         pageSize, // 每页显示记录数
       });
-      let decryptedList: any = [];
+      const decryptedList: any = [];
 
       for (const item of data.list) {
         const decryptedUserName = await decryptAES(item.userName);
