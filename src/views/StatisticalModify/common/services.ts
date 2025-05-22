@@ -80,76 +80,82 @@ import { TAccountList, TStatisticalModifyList } from './typing'
 /**
  * @description 获取统计列表数据
  */
-  export const GetStatisticalModifyListApi = (params: {leagueId:any,scheduleId:number,pageNum:number,pageSize:number}): Promise<any> =>{
-    return Post('/api/getHolesScore', { params })
-  }
+export const GetStatisticalModifyListApi = (params: { leagueId: any, scheduleId: number, pageNum: number, pageSize: number }): Promise<any> => {
+  return Post('/api/getHolesScore', { params })
+}
 /**
  * @description 获取赛程赛季统计列表数据
  */
-  export const GetStatisticalSeasonListApi = (params: {leagueId:any,scheduleId:number}): Promise<any> =>{
-    return Post('/api/getPlayerStatistics', { params })
-  }
+export const GetStatisticalSeasonListApi = (params: { leagueId: any, scheduleId: number }): Promise<any> => {
+  return Post('/api/getPlayerStatistics', { params })
+}
 
 
 /**
  * @description 根据赛事查赛程
  */
-  export const GetScheduleAsMatchListApi = (params: {id:number}): Promise<any> =>{
-    return Get('/schedule/selectByLeagueId', { params })
-  }
-
-  
-
-  /**
- * @description 添加赛事数据
- */
-   export const PostAddStatisticalModifyListApi = (params: TStatisticalModifyList): Promise<any> => {
-    return Post('/StatisticalModify/add', { params })
-  }
-
-  /**
- * @description 查询赛事数据
- */
-    export const GetStatisticalModifyIdListApi = (params:{id:string} ): Promise<any> => {
-      return Get('/StatisticalModify/select', { params })
-    }
+export const GetScheduleAsMatchListApi = (params: { id: number }): Promise<any> => {
+  return Get('/schedule/selectByLeagueId', { params })
+}
 
 
-     /**
- * @description 修改赛事数据
- */
-   export const UpdateStatisticalModifyListApi = (params: any): Promise<any> => {
-    return Post('/api/updateHolesScore', { params })
-  }
+
+/**
+* @description 添加赛事数据
+*/
+export const PostAddStatisticalModifyListApi = (params: TStatisticalModifyList): Promise<any> => {
+  return Post('/StatisticalModify/add', { params })
+}
+
+/**
+* @description 查询赛事数据
+*/
+export const GetStatisticalModifyIdListApi = (params: { id: string }): Promise<any> => {
+  return Get('/StatisticalModify/select', { params })
+}
 
 
-    /**
- * @description 根据赛事查分组
- */
-      export const GetByLeagueIdGroupApi = (params:{pageSize:number,pageNum:number,leagueId:any} ): Promise<any> => {
-        return Get('/group/pageSelectByLeagueId', { params })
-      }
+/**
+* @description 修改赛事数据
+*/
+export const UpdateStatisticalModifyListApi = (params: any): Promise<any> => {
+  return Post('/api/updateHolesScore', { params })
+}
 
 
+/**
+* @description 根据赛事查分组
+*/
+export const GetByLeagueIdGroupApi = (params: { pageSize: number, pageNum: number, leagueId: any }): Promise<any> => {
+  return Get('/group/pageSelectByLeagueId', { params })
+}
 
 
 
 
 
 
-      /**
- * @description 修改赛事数据
- */
-   export const PostUpdateStatisticalModifyApi = (params: TStatisticalModifyList): Promise<any> => {
-    return Post('/StatisticalModify/update', { params })
-  }
 
-  /**
- * @description 删除赛事数据
- */
-export const DeleteStatisticalModifyListApi = (params:number[]): Promise<any> => {
+
+/**
+* @description 修改赛事数据
+*/
+export const PostUpdateStatisticalModifyApi = (params: TStatisticalModifyList): Promise<any> => {
+  return Post('/StatisticalModify/update', { params })
+}
+
+/**
+* @description 删除赛事数据
+*/
+export const DeleteStatisticalModifyListApi = (params: number[]): Promise<any> => {
   return Delete('/StatisticalModify/delete', { params })
 }
-    
 
-  
+
+
+/**
+* @description 删除洞数据
+*/
+export const DdelelteScoreAndRankApi = (params: any[]): Promise<any> => {
+  return Post('/delelteScoreAndRank', { params })
+}
