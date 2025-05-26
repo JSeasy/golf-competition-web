@@ -159,3 +159,11 @@ export const DeleteStatisticalModifyListApi = (params: number[]): Promise<any> =
 export const DdelelteScoreAndRankApi = (params: any[]): Promise<any> => {
   return Post('/delelteScoreAndRank', { params })
 }
+
+
+/**
+* @description 根据赛事查分组
+*/
+export const getUnificationDataApi = (params: any): Promise<any> => {
+  return Get('/getUnificationData', { params })
+}

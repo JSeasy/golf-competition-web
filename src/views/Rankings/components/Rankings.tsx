@@ -1,9 +1,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { GetPlayerAllDataApi } from "../common/services";
+import { GetPlayerAllDataApi, GetEventOneHole, GetEventCheck } from "../common/services";
 import "./Ranking.less";
-import { Button, Modal, Select } from "antd";
+import { Button, Modal, Select, notification, Space } from "antd";
 import {
   VerticalAlignTopOutlined,
   VerticalAlignMiddleOutlined
@@ -11,6 +11,7 @@ import {
 import GroupDetails from './GroupDetails'
 
 const { Option } = Select
+const api = notification;
 
 const Rankings = () => {
 
@@ -37,9 +38,65 @@ const Rankings = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sortedRankingList, setsortedRankingList] = useState<any>([])
 
+  const [api, contextHolder] = notification.useNotification();
+  const itemMap = useRef(new Map()); // 存储 key 到 item 的映射
+  const [messageList, setMessageList] = useState<any>([])
+
+  const openNotification = (item: any) => {
+    const key = `open${item.id}`;
+    itemMap.current.set(key, item); // 保存映射关系
+
+    const btn = (
+      <Space>
+        <Button type="primary" size="small" onClick={() => handleConfirm(key)}>
+          Confirm
+        </Button>
+      </Space>
+    );
+    api.open({
+      message: <div style={{ color: 'red' }}>提示</div>,
+      description:
+        `${item.description}`,
+      btn,
+      key,
+      duration: 0,
+    });
+  };
+
+  const handleConfirm = async (key: string) => {
+    const item: any = itemMap.current.get(key);
+    if (item) {
+      const { status } = await GetEventCheck({ id: item.id })
+    }
+    api.destroy(key); // 关闭通知
+  };
+
+
   useEffect(() => {
     handleGetDataList(1)
+    messageAlertFun()
   }, [])
+
+
+
+  const messageAlertFun = async () => {
+    try {
+      const { data, status } = await GetEventOneHole({ scheduleId })
+
+      if (status == 200) {
+        console.log(data);
+
+        setMessageList(data)
+        data.map((item: any, index: number) => {
+          openNotification(item)
+        })
+      }
+
+    } catch (error) {
+      console.log(error);
+
+    }
+  }
 
   const handleGetDataList = async (type?: number) => {
     try {
@@ -229,6 +286,7 @@ const Rankings = () => {
   useEffect(() => {
     const intervalId = setInterval(() => {
       handleGetDataList();
+      messageAlertFun()
     }, refurbish);
 
     // 组件卸载时清除定时器
@@ -262,6 +320,7 @@ const Rankings = () => {
   return (
     <>
       <div className="flex flex-col items-center justify-center" style={{ height: '97%' }}>
+        {contextHolder}
         <div style={{ padding: "10px 20px", boxSizing: "border-box", height: '100%' }}>
           <div className="statistical-content">
             <div className="statistical-rankings">
@@ -332,16 +391,16 @@ const Rankings = () => {
                                           }
                                           )</div>
                                       </div> :
-                                  <div style={{ color: '#3370FF', width: '40%' }}>
+                                      <div style={{ color: '#3370FF', width: '40%' }}>
                                         <div style={{ display: 'inline-block', width: '40%' }}>
-                                      ({item.groupName})
-                                    </div>
+                                          ({item.groupName})
+                                        </div>
                                         <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
-                                      {
-                                        item.playerName
-                                      }
-                                    </div>
-                                  </div>
+                                          {
+                                            item.playerName
+                                          }
+                                        </div>
+                                      </div>
                                   }
                                   <div style={{ width: '20%' }}>
                                     <span style={{ color: '#526377', marginLeft: '10px' }}>

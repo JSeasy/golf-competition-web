@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Input, InputNumber, message, Modal, Popconfirm, Select, Space, Table } from "antd";
-import { GetByLeagueIdGroupApi, GetScheduleAsMatchListApi, GetStatisticalModifyListApi, UpdateStatisticalModifyListApi, DdelelteScoreAndRankApi } from "./common/services";
+import { GetByLeagueIdGroupApi, GetScheduleAsMatchListApi, GetStatisticalModifyListApi, UpdateStatisticalModifyListApi, DdelelteScoreAndRankApi, getUnificationDataApi } from "./common/services";
 import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
 import { getMatchList } from "@/store/match";
 import styled from 'styled-components';
@@ -653,6 +653,23 @@ const SeasonModification = (props: NumericInputProps) => {
 
   }
 
+  const synchronousDataFun = async () => {
+    if (!scheduleId) {
+      message.error('请先选择赛程！')
+      return
+    }
+    try {
+      const { status, data } = await getUnificationDataApi({ scheduleId })
+      if (status == 200) {
+        message.success(data)
+      } else {
+        message.error(data)
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   // 分页
   const handleTableChange = (pagination: any) => {
     handleScheduleChange(scheduleId, pagination.current, pagination.pageSize)
@@ -685,7 +702,14 @@ const SeasonModification = (props: NumericInputProps) => {
         />
 
         <Button type="primary" onClick={handleRefreshData}>刷新数据</Button>
-        <Button type="primary" onClick={() => { setIsModalOpen(true); }}>一键删除</Button>
+        <Button type="primary" onClick={() => {
+          if (!groupId) {
+            message.error('请先选择组！')
+            return
+          }
+          setIsModalOpen(true);
+        }}>一键删除</Button>
+        <Button type="primary" onClick={synchronousDataFun}>同步数据</Button>
       </Space>
       <Tips >
         <div className="table-tips"><span >Eagle/-</span> <span >Birdie</span> <span>Par</span> <span>Bogey</span> <span >DBogey/+</span></div>

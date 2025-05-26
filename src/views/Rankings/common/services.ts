@@ -52,3 +52,18 @@ export const GetRowApi = (params: { type: number }): Promise<any> => {
 export const GetPlayerAllDataApi = (params: { leagueId: number, scheduleId: number }): Promise<any> => {
   return Post('/skData/getPlayerAllData', { params })
 }
+
+/**
+* @description 消息提示
+*/
+export const GetEventOneHole = (params: { scheduleId: number }): Promise<any> => {
+  return Get('/event/checkOneHole', { params })
+}
+
+
+/**
+* @description 确认消息提示
+*/
+export const GetEventCheck = (params: { id: number }): Promise<any> => {
+  return Get('/event/check', { params })
+}
