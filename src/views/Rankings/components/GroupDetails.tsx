@@ -151,13 +151,14 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
                             </td>
                             {item.map &&
                               item.map.map((i: any, index1: number) => {
-                                console.log(standardData?.map[index1] - i);
+                                console.log(item.oldMap, index1);
 
                                 const className = index1 < 9
                                   ? (standardData?.map[index1] - i == 1 ? 'birdie' : standardData?.map[index1] - i == -2 ? 'eagle' : standardData?.map[index1] - i == -1 ? 'pars' : standardData?.map[index1] - i >= 1 && i != 0 ? 'bogies' : i == 0 ? 'holeScore' : 'holeScore')
                                   : null;
                                 return className ? (
                                   <td className={className} key={index1}>
+                                    <span className="contrast" style={{ display: item.oldMap[index1 + 1] == 0 ? 'none' : '' }}>{item.oldMap[index1 + 1]}</span>
                                     {i}
                                   </td>
                                 ) : null;
@@ -165,13 +166,13 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
                             <td className="out-in">{item.out}</td>
                             {item.map &&
                               item.map.map((i: any, index1: number) => {
-                                console.log(standardData?.map[index1] - i);
 
                                 const className = index1 >= 9
                                   ? (standardData?.map[index1] - i == 1 ? 'birdie' : standardData?.map[index1] - i == -2 ? 'eagle' : standardData?.map[index1] - i == -1 ? 'pars' : standardData?.map[index1] - i >= 1 && i != 0 ? 'bogies' : i == 0 ? 'holeScore' : 'holeScore')
                                   : null;
                                 return className ? (
                                   <td className={className} key={index1}>
+                                    <span className="contrast" style={{ display: item.oldMap[index1 + 1] == 0 ? 'none' : '' }}>{item.oldMap[index1 + 1]}</span>
                                     {i}
                                   </td>
                                 ) : null;
