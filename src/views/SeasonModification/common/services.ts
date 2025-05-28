@@ -119,7 +119,7 @@ import { TAccountList, TStatisticalModifyList } from './typing'
  * @description 修改赛事数据
  */
        export const savePlayerDataApi = (params: any): Promise<any> => {
-        return Post('api/updateStatisticScore', { params })
+        return Post('app/updateStatisticScore', { params })
       }
 
 

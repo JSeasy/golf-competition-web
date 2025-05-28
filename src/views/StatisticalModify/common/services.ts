@@ -119,7 +119,7 @@ export const GetStatisticalModifyIdListApi = (params: { id: string }): Promise<a
 * @description 修改赛事数据
 */
 export const UpdateStatisticalModifyListApi = (params: any): Promise<any> => {
-  return Post('/api/updateHolesScore', { params })
+  return Post('/app/updateHolesScore', { params })
 }
 
 
@@ -157,7 +157,7 @@ export const DeleteStatisticalModifyListApi = (params: number[]): Promise<any> =
 * @description 删除洞数据
 */
 export const DdelelteScoreAndRankApi = (params: any[]): Promise<any> => {
-  return Post('/delelteScoreAndRank', { params })
+  return Post('/app/delelteScoreAndRank', { params })
 }
 
 
