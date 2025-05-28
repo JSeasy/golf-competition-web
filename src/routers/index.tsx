@@ -87,8 +87,16 @@ export const rootRouter = [
     element: lazyLoad(React.lazy(() => import('@/views/Rankings/index'))),
   },
   {
+    path: "/verification",
+    element: lazyLoad(React.lazy(() => import('@/views/verification/index'))),
+  },
+  {
     path: "/rankings",
     element: lazyLoad(React.lazy(() => import('@/views/Rankings/components/Rankings'))),
+  },
+  {
+    path: "/verificationRankings",
+    element: lazyLoad(React.lazy(() => import('@/views/verification/components/Rankings'))),
   },
   {
     path: "/groupDetails",
