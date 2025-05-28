@@ -42,26 +42,26 @@ const Rankings = () => {
   const itemMap = useRef(new Map()); // 存储 key 到 item 的映射
   const [messageList, setMessageList] = useState<any>([])
 
-  const openNotification = (item: any) => {
-    const key = `open${item.id}`;
-    itemMap.current.set(key, item); // 保存映射关系
+  // const openNotification = (item: any) => {
+  //   const key = `open${item.id}`;
+  //   itemMap.current.set(key, item); // 保存映射关系
 
-    const btn = (
-      <Space>
-        <Button type="primary" size="small" onClick={() => handleConfirm(key)}>
-          Confirm
-        </Button>
-      </Space>
-    );
-    api.open({
-      message: <div style={{ color: 'red' }}>提示</div>,
-      description:
-        `${item.description}`,
-      btn,
-      key,
-      duration: 0,
-    });
-  };
+  //   const btn = (
+  //     <Space>
+  //       <Button type="primary" size="small" onClick={() => handleConfirm(key)}>
+  //         Confirm
+  //       </Button>
+  //     </Space>
+  //   );
+  //   api.open({
+  //     message: <div style={{ color: 'red' }}>提示</div>,
+  //     description:
+  //       `${item.description}`,
+  //     btn,
+  //     key,
+  //     duration: 0,
+  //   });
+  // };
 
   const handleConfirm = async (key: string) => {
     const item: any = itemMap.current.get(key);
@@ -74,7 +74,7 @@ const Rankings = () => {
 
   useEffect(() => {
     handleGetDataList(1)
-    messageAlertFun()
+    // messageAlertFun()
   }, [])
 
 
@@ -84,8 +84,6 @@ const Rankings = () => {
       const { data, status } = await GetEventOneHole({ scheduleId })
 
       if (status == 200) {
-        console.log(data);
-
         setMessageList(data)
         data.map((item: any, index: number) => {
           openNotification(item)
@@ -286,7 +284,7 @@ const Rankings = () => {
   useEffect(() => {
     const intervalId = setInterval(() => {
       handleGetDataList();
-      messageAlertFun()
+      // messageAlertFun()
     }, refurbish);
 
     // 组件卸载时清除定时器

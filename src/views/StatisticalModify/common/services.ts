@@ -157,7 +157,7 @@ export const DeleteStatisticalModifyListApi = (params: number[]): Promise<any> =
 * @description 删除洞数据
 */
 export const DdelelteScoreAndRankApi = (params: any[]): Promise<any> => {
-  return Post('/delelteScoreAndRank', { params })
+  return Post('/app/delelteScoreAndRank', { params })
 }
 
 

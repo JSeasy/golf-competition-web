@@ -93,6 +93,10 @@ const LayoutMenu = () => {
           label: "排行榜",
         },
         {
+          path: "/verification",
+          label: "核对校验",
+        },
+        {
           path: "/auditManage",
           label: "审核管理",
         },
