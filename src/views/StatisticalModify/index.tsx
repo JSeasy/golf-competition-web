@@ -679,24 +679,24 @@ const SeasonModification = (props: NumericInputProps) => {
 
   return (
     <>
-      <Space style={{ margin: '10px 0' }}>
+      <Space style={{ margin: '10px 0', width: '100%' }}>
         <text>赛事</text>
         <Select
-          style={{ width: 300 }}
+          style={{ width: 200 }}
           onChange={handleMatchChange}
           options={userStore.matchList}
         />
 
         <text>赛程</text>
         <Select
-          style={{ width: 300 }}
+          style={{ width: 100 }}
           onChange={handleScheduleChange}
           options={scheduleList}
         />
 
         <text>组</text>
         <Select
-          style={{ width: 300 }}
+          style={{ width: 100 }}
           onChange={handleGroupChange}
           options={groupList}
         />

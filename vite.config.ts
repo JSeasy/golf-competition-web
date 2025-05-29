@@ -7,23 +7,31 @@ import { loadEnv } from 'vite';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
-  
+
   // 将加载的环境变量包装成一个对象
-  const viteEnv:any = Object.keys(env).reduce((prev, key) => {
+  const viteEnv: any = Object.keys(env).reduce((prev, key) => {
     prev[key] = env[key];
     return prev;
   }, {});
-  console.log(viteEnv.VITE_API_URL,'viteEnv.VITE_API_URLviteEnv.VITE_API_URL')
+  console.log(viteEnv.VITE_API_URL, 'viteEnv.VITE_API_URLviteEnv.VITE_API_URL')
 
   return {
     plugins: [
       react(), // React 插件
     ],
-     base: '/golf_match/',
+    base: '/golf_match/',
     // base: '',
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置别名，方便引用
+      },
+    },
+    // 添加 Less 配置
+    css: {
+      preprocessorOptions: {
+        less: {
+          javascriptEnabled: true,
+        },
       },
     },
     server: {
