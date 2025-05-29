@@ -119,7 +119,7 @@ export const GetStatisticalModifyIdListApi = (params: { id: string }): Promise<a
 * @description 修改赛事数据
 */
 export const UpdateStatisticalModifyListApi = (params: any): Promise<any> => {
-  return Post('/api/updateHolesScore', { params })
+  return Post('/app/updateHolesScore', { params })
 }
 
 
