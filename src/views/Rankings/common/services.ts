@@ -50,7 +50,7 @@ export const GetRowApi = (params: { type: number }): Promise<any> => {
 * @description 获取赛程列表数据
 */
 export const GetPlayerAllDataApi = (params: { leagueId: number, scheduleId: number }): Promise<any> => {
-  return Post('/skData/getPlayerAllData', { params })
+  return Post('/api/getPlayerAllData', { params })
 }
 
 /**
