@@ -134,6 +134,9 @@ const AddEditMatch = ({ isMatchVisible, id, title, handleUpdateVisible }: TProps
           <Form.Item label="地点" name="location" rules={[{ required: true, message: '请输入赛事地点' }]}>
             <Input />
           </Form.Item>
+          <Form.Item label="地点英文名称" name="remark" rules={[{ required: true, message: '请输入赛事地点英文名称' }]}>
+            <Input />
+          </Form.Item>
           {/* <Form.Item label="比赛类型" name="type">
             <Select
               style={{ width: 375 }}

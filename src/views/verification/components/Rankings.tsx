@@ -56,7 +56,7 @@ const Rankings = () => {
     api.open({
       message: <div style={{ color: 'red' }}>提示</div>,
       description:
-        `${item.description}`,
+      <div dangerouslySetInnerHTML={{ __html: item.description }} />, 
       btn,
       key,
       duration: 0,
