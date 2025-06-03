@@ -10,6 +10,23 @@ body {
     /* box-sizing: border-box; */
 }
 
+/* 找到通知容器的类名（需根据实际情况调整） */
+.ant-notification {
+    height: 800px;
+    width: 400px;
+    overflow-y: auto;
+}
+
+/* 如果需要美化滚动条 */
+.ant-notification-notice::-webkit-scrollbar {
+    width: 6px;
+}
+
+.ant-notification-notice::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+}
+
 .title {
     margin-bottom: 12px;
     background: rgb(82, 99, 119);

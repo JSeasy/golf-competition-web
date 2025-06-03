@@ -56,10 +56,14 @@ const Rankings = () => {
     api.open({
       message: <div style={{ color: 'red' }}>提示</div>,
       description:
-      <div dangerouslySetInnerHTML={{ __html: item.description }} />, 
+        <div dangerouslySetInnerHTML={{ __html: item.description }} />,
       btn,
       key,
       duration: 0,
+      style: {
+        maxHeight: '800px',
+        overflow: 'auto'
+      }
     });
   };
 
