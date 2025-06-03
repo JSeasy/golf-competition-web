@@ -60,10 +60,6 @@ const Rankings = () => {
       btn,
       key,
       duration: 0,
-      style: {
-        maxHeight: '800px',
-        overflow: 'auto'
-      }
     });
   };
 
