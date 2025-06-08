@@ -51,9 +51,28 @@ body {
   overflow: hidden;
 }
 
+.ant-collapse-item-active {
+  display: flex;
+  flex-direction: column;
+}
+
+.ant-collapse-content-active {
+  flex: 1;
+  overflow: hidden;
+}
+
+.ant-collapse-content-box {
+  height: 100%;
+  overflow: hidden;
+}
+
 .statistical-content .statistical-rankings {
   margin-right: 20px;
-  width: 35%;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: overlay;
+  /* width: 35%; */
 }
 
 .statistical-content .statistical-rankings .statistics-table .rankings {
@@ -65,13 +84,13 @@ body {
   height: 40px;
 }
 
-.statistics-table td{
+.statistics-table td {
   position: relative;
   width: 60px;
   height: 60px;
 }
 
-.statistics-table .contrast{
+.statistics-table .contrast {
   font-size: 10px;
   position: absolute;
   right: 0px;
@@ -87,6 +106,7 @@ body {
 
 .rankingListDiv {
   width: 100%;
+  flex: 1;
   border-collapse: collapse;
 
 
@@ -135,7 +155,7 @@ body {
 
 .statistics-table {
   width: 100%;
-  height: 100%;
+  /* height: 100%; */
   border-collapse: collapse;
 }
 
