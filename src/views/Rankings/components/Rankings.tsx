@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { GetPlayerAllDataApi, GetEventOneHole, GetEventCheck } from "../common/services";
 import "./Ranking.less";
-import { Button, Modal, Select, notification, Space } from "antd";
+import { Button, Modal, Select, notification, Space, Collapse } from "antd";
 import {
   VerticalAlignTopOutlined,
   VerticalAlignMiddleOutlined
@@ -11,6 +11,7 @@ import {
 import GroupDetails from './GroupDetails'
 
 const { Option } = Select
+const { Panel } = Collapse
 const api = notification;
 
 const Rankings = () => {
@@ -31,6 +32,7 @@ const Rankings = () => {
   const [groupId, setGroupId] = useState(null)
   const [refurbish, setRefurbish] = useState<any>(5000)
   const [sortRule, setSortRule] = useState('排名')
+  const intervalId = useRef<any>(null)
 
   const topFloatList = useRef<any>([])
 
@@ -282,27 +284,34 @@ const Rankings = () => {
   };
 
   useEffect(() => {
-    const intervalId = setInterval(() => {
+
+    // 先清除现有的定时器
+    clearInterval(intervalId.current);
+
+    // 重新设置定时器
+    intervalId.current = setInterval(() => {
       handleGetDataList();
       // messageAlertFun()
     }, refurbish);
 
+    console.log(refurbish, sortRule);
+
     // 组件卸载时清除定时器
     return () => {
-      clearInterval(intervalId);
+      clearInterval(intervalId.current);
     };
-  }, [refurbish, sortRule])
+  }, [refurbish, sortRule]);
 
   const uniqueGroupIds = new Set();
 
   const handleChange = (value: string) => {
-    setShowTableArr(value)
-    console.log(value);
-
-    console.log(rankingList?.filter((item: any) =>
+    setShowTableArr(value);
+    const filteredList = rankingList?.filter((item: any) =>
       showTableArr.some((showItem: any) => showItem === item.groupId)
-    ));
-
+    );
+    // 如果需要更新 rankingList，这里可以设置状态
+    // setRankingList(filteredList); 
+    // 注意：这里不会触发定时器，因为没有修改 refurbish 或 sortRule
   };
 
   const YourComponent = (rankingList: any) => {
@@ -315,150 +324,70 @@ const Rankings = () => {
     setsortedRankingList(sortedRankingList)
   };
 
+
   return (
     <>
       <div className="flex flex-col items-center justify-center" style={{ height: '97%' }}>
         {contextHolder}
         <div style={{ padding: "10px 20px", boxSizing: "border-box", height: '100%' }}>
           <div className="statistical-content">
-            <div className="statistical-rankings">
-              <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                <div className="statusDiv">
-                  <Button onClick={handleGetDataList}>手动刷新</Button>
-                  <Select
-                    style={{ width: '80px' }}
-                    defaultValue={'5s'}
-                    options={[
-                      { value: '3000', label: '3s' },
-                      { value: '5000', label: '5s' },
-                      { value: '10000', label: '10s' }
-                    ]}
-                    onChange={(value) => {
-                      setRefurbish(value)
-                    }}
-                  />
-                  <Button onClick={dateListIdSortFun}>排名排序</Button>
-                  <Button onClick={dateListgradeSortFun}>组排序</Button>
-                </div>
-                <table className="statistics-table rankingListDiv">
-                  <thead>
-                    {/* <tr>
+            <Collapse
+              bordered={false}
+              defaultActiveKey={['1']}
+              expandIconPosition="right" // 设置展开图标在右侧，实现向左折叠效果
+              style={{ height: '100%', flexShrink: 0 }}
+            >
+              <Panel header="排行榜信息" key="1" style={{ height: "100%" }}>
+
+                <div className="statistical-rankings">
+                  <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    <div className="statusDiv">
+                      <Button onClick={handleGetDataList}>手动刷新</Button>
+                      <Select
+                        style={{ width: '80px' }}
+                        defaultValue={'5s'}
+                        options={[
+                          { value: '3000', label: '3s' },
+                          { value: '5000', label: '5s' },
+                          { value: '10000', label: '10s' }
+                        ]}
+                        onChange={(value) => {
+                          setRefurbish(value)
+                        }}
+                      />
+                      <Button onClick={dateListIdSortFun}>排名排序</Button>
+                      <Button onClick={dateListgradeSortFun}>组排序</Button>
+                    </div>
+                    <table className="statistics-table rankingListDiv">
+                      <thead>
+                        {/* <tr>
                       <th style={{ height: "80px" }} rowSpan={2}>
                         排行榜
                       </th>
                     </tr> */}
-                  </thead>
+                      </thead>
 
-                  <tbody>
-                    {
-                      topFloatList.current.length ?
-                        <tr className="topFloatDiv">
-                          {
-                            topFloatList.current.map((item: any, index: number) => {
-                              return <tr key={item.playerId} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
-                                onClick={() => {
-                                  setGroupFlag(true)
-                                  setGroupId(item.groupId)
-                                  setIsModalOpen(true)
-                                }}
-                              >
-                                <td
-                                  className="rankings"
-                                  style={{ display: 'flex', alignItems: 'center', padding: '10px', height: 'auto' }}
-                                >
-                                  <span style={{ marginRight: "20px", color: "#526377", width: '5%' }}>
-                                    {item.leagueRank}
-                                  </span>
-                                  {/* <img
-                            style={{
-                              width: "26px",
-                              verticalAlign: "sub",
-                              marginRight: "10px",
-                            }}
-                            src={item.nationalFlag}
-                          /> */}
-                                  {
-                                    gradeSortCut ?
-                                      <div style={{ display: 'flex', width: '40%' }}>
-                                        <div style={{ display: 'inline-block', width: '60%' }}>
-                                          {item.playerName}
-                                        </div>
-                                        <div style={{ color: '#3370FF', width: '40%' }}>(
-                                          {
-                                            item.groupName
-                                          }
-                                          )</div>
-                                      </div> :
-                                      <div style={{ color: '#3370FF', width: '40%' }}>
-                                        <div style={{ display: 'inline-block', width: '40%' }}>
-                                          ({item.groupName})
-                                        </div>
-                                        <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
-                                          {
-                                            item.playerName
-                                          }
-                                        </div>
-                                      </div>
-                                  }
-                                  <div style={{ width: '20%' }}>
-                                    <span style={{ color: '#526377', marginLeft: '10px' }}>
-                                      洞:
-                                      {
-                                        item.currentHoleNumber
-                                      }
-                                    </span>
-                                    <span style={{ marginLeft: '10px' }}>
-                                      杆:
-                                      {
-                                        item.currentStrokes
-                                      }
-                                    </span>
-                                  </div>
-                                  <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
-                                    <span
-                                      style={{ color: "rgb(8 152 19)" }}
-                                    >
-                                      {item.totalScore}
-                                    </span>
-                                    <span
-                                      style={{ color: "rgb(8 152 19)" }}
-                                    >
-                                      {item.todayScore}
-                                    </span>
-                                  </div>
-                                  <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
-                                    onClick={(event) => {
-                                      event.stopPropagation()
+                      <tbody>
+                        {
+                          topFloatList.current.length ?
+                            <tr className="topFloatDiv">
+                              {
+                                topFloatList.current.map((item: any, index: number) => {
+                                  return <tr key={item.playerId} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                                    onClick={() => {
+                                      setGroupFlag(true)
+                                      setGroupId(item.groupId)
+                                      setIsModalOpen(true)
                                     }}
                                   >
-                                    <VerticalAlignMiddleOutlined onClick={() => cancelTopFloat(item.playerId)} />
-                                  </span>
-                                </td>
-                              </tr>
-                            })
-                          }
-                        </tr>
-                        :
-                        <>
-                        </>
-                    }
-                    {rankingList ? (
-                      rankingList?.map((item: any, index: number) => (
-                        <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
-                          onClick={() => {
-                            setGroupFlag(true)
-                            setGroupId(item.groupId)
-                            setIsModalOpen(true)
-                          }}
-                        >
-                          <td
-                            className="rankings"
-                            style={{ display: 'flex', alignItems: 'center', padding: '10px', height: 'auto' }}
-                          >
-                            <span style={{ marginRight: "20px", color: "#526377", width: '5%', textAlign: 'center' }}>
-                              {item.leagueRank}
-                            </span>
-                            {/* <img
+                                    <td
+                                      className="rankings"
+                                      style={{ display: 'flex', alignItems: 'center', padding: '10px', height: 'auto' }}
+                                    >
+                                      <span style={{ marginRight: "20px", color: "#526377", width: '5%' }}>
+                                        {item.leagueRank}
+                                      </span>
+                                      {/* <img
                             style={{
                               width: "26px",
                               verticalAlign: "sub",
@@ -466,77 +395,169 @@ const Rankings = () => {
                             }}
                             src={item.nationalFlag}
                           /> */}
-                            <div style={{ color: '#3370FF', width: '40%' }}>
-                              <div style={{ display: 'inline-block', width: '30%', }}>
-                                ({item.groupName})
-                              </div>
-                              <div style={{ display: 'inline-block', width: '70%', color: '#000', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
-                                {
-                                  item.playerName
-                                }
-                              </div>
-                            </div>
-                            <div style={{ width: '20%' }}>
-                              <span style={{ color: '#526377', marginLeft: '10px' }}>
-                                洞:
-                                {
-                                  item.currentHoleNumber
-                                }
-                              </span>
-                              <span style={{ marginLeft: '10px' }}>
-                                杆:
-                                {
-                                  item.currentStrokes
-                                }
-                              </span>
-                            </div>
-                            <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
-                              <span
-                                style={{ color: "rgb(8 152 19)" }}
-                              >
-                                {item.totalScore}
-                              </span>
-                              <span
-                                style={{ color: "rgb(8 152 19)" }}
-                              >
-                                {item.todayScore}
-                              </span>
-                            </div>
-                            <span style={{ color: "rgb(8 152 19)", marginLeft: '10px' }}
-                              onClick={(event) => {
-                                event.stopPropagation()
+                                      {
+                                        gradeSortCut ?
+                                          <div style={{ display: 'flex', width: '40%' }}>
+                                            <div style={{ display: 'inline-block', width: '60%' }}>
+                                              {item.playerName}
+                                            </div>
+                                            <div style={{ color: '#3370FF', width: '40%' }}>(
+                                              {
+                                                item.groupName
+                                              }
+                                              )</div>
+                                          </div> :
+                                          <div style={{ color: '#3370FF', width: '40%' }}>
+                                            <div style={{ display: 'inline-block', width: '40%' }}>
+                                              ({item.groupName})
+                                            </div>
+                                            <div style={{ display: 'inline-block', width: '60%', color: '#000' }}>
+                                              {
+                                                item.playerName
+                                              }
+                                            </div>
+                                          </div>
+                                      }
+                                      <div style={{ width: '20%' }}>
+                                        <span style={{ color: '#526377', marginLeft: '10px' }}>
+                                          洞:
+                                          {
+                                            item.currentHoleNumber
+                                          }
+                                        </span>
+                                        <span style={{ marginLeft: '10px' }}>
+                                          杆:
+                                          {
+                                            item.currentStrokes
+                                          }
+                                        </span>
+                                      </div>
+                                      <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
+                                        <span
+                                          style={{ color: "rgb(8 152 19)" }}
+                                        >
+                                          {item.totalScore}
+                                        </span>
+                                        <span
+                                          style={{ color: "rgb(8 152 19)" }}
+                                        >
+                                          {item.todayScore}
+                                        </span>
+                                      </div>
+                                      <span style={{ float: "right", color: "rgb(8 152 19)", marginLeft: '10px' }}
+                                        onClick={(event) => {
+                                          event.stopPropagation()
+                                        }}
+                                      >
+                                        <VerticalAlignMiddleOutlined onClick={() => cancelTopFloat(item.playerId)} />
+                                      </span>
+                                    </td>
+                                  </tr>
+                                })
+                              }
+                            </tr>
+                            :
+                            <>
+                            </>
+                        }
+                        {rankingList ? (
+                          rankingList?.map((item: any, index: number) => (
+                            <tr key={index} className={stickyRows[item.playerId] ? 'sticky-row' : ''}
+                              onClick={() => {
+                                setGroupFlag(true)
+                                setGroupId(item.groupId)
+                                setIsModalOpen(true)
                               }}
                             >
-                              <VerticalAlignTopOutlined onClick={() => topFloatFun(item, index)} />
-                            </span>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={4}>暂无数据</td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <div>
-                <Modal width={1000} open={isModalOpen} onOk={() => {
-                  setIsModalOpen(true)
-                }} onCancel={() => {
-                  setIsModalOpen(false)
-                }}
-                  footer={null}
-                >
-                  <GroupDetails
-                    groupFlag={groupFlag}
-                    groupId={groupId}
-                    refurbish={refurbish}
-                    onGroupFlagChange={handleGroupFlagChange}
-                  />
-                </Modal>
-              </div>
-            </div>
+                              <td
+                                className="rankings"
+                                style={{ display: 'flex', alignItems: 'center', padding: '10px', height: 'auto' }}
+                              >
+                                <span style={{ marginRight: "20px", color: "#526377", width: '5%', textAlign: 'center' }}>
+                                  {item.leagueRank}
+                                </span>
+                                {/* <img
+                            style={{
+                              width: "26px",
+                              verticalAlign: "sub",
+                              marginRight: "10px",
+                            }}
+                            src={item.nationalFlag}
+                          /> */}
+                                <div style={{ color: '#3370FF', width: '40%' }}>
+                                  <div style={{ display: 'inline-block', width: '30%', }}>
+                                    ({item.groupName})
+                                  </div>
+                                  <div style={{ display: 'inline-block', width: '70%', color: '#000', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
+                                    {
+                                      item.playerName
+                                    }
+                                  </div>
+                                </div>
+                                <div style={{ width: '20%' }}>
+                                  <span style={{ color: '#526377', marginLeft: '10px' }}>
+                                    洞:
+                                    {
+                                      item.currentHoleNumber
+                                    }
+                                  </span>
+                                  <span style={{ marginLeft: '10px' }}>
+                                    杆:
+                                    {
+                                      item.currentStrokes
+                                    }
+                                  </span>
+                                </div>
+                                <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
+                                  <span
+                                    style={{ color: "rgb(8 152 19)" }}
+                                  >
+                                    {item.totalScore}
+                                  </span>
+                                  <span
+                                    style={{ color: "rgb(8 152 19)" }}
+                                  >
+                                    {item.todayScore}
+                                  </span>
+                                </div>
+                                <span style={{ color: "rgb(8 152 19)", marginLeft: '10px' }}
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                  }}
+                                >
+                                  <VerticalAlignTopOutlined onClick={() => topFloatFun(item, index)} />
+                                </span>
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={4}>暂无数据</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div>
+                    <Modal width={1000} open={isModalOpen} onOk={() => {
+                      setIsModalOpen(true)
+                    }} onCancel={() => {
+                      setIsModalOpen(false)
+                    }}
+                      footer={null}
+                    >
+                      <GroupDetails
+                        groupFlag={groupFlag}
+                        groupId={groupId}
+                        refurbish={refurbish}
+                        onGroupFlagChange={handleGroupFlagChange}
+                      />
+                    </Modal>
+                  </div>
+                </div>
+              </Panel>
+            </Collapse>
+
             <div style={{ flex: '1', overflowX: 'auto' }}>
               <div style={{ width: '100%', padding: '10px 0px' }}>
                 <Select
