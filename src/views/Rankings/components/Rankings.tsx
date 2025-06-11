@@ -43,6 +43,7 @@ const Rankings = () => {
   const [api, contextHolder] = notification.useNotification();
   const itemMap = useRef(new Map()); // 存储 key 到 item 的映射
   const [messageList, setMessageList] = useState<any>([])
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // const openNotification = (item: any) => {
   //   const key = `open${item.id}`;
@@ -342,19 +343,6 @@ const Rankings = () => {
                 <div className="statistical-rankings">
                   <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                     <div className="statusDiv">
-                      <Button onClick={handleGetDataList}>手动刷新</Button>
-                      <Select
-                        style={{ width: '80px' }}
-                        defaultValue={'5s'}
-                        options={[
-                          { value: '3000', label: '3s' },
-                          { value: '5000', label: '5s' },
-                          { value: '10000', label: '10s' }
-                        ]}
-                        onChange={(value) => {
-                          setRefurbish(value)
-                        }}
-                      />
                       <Button onClick={dateListIdSortFun}>排名排序</Button>
                       <Button onClick={dateListgradeSortFun}>组排序</Button>
                     </div>
@@ -560,6 +548,26 @@ const Rankings = () => {
 
             <div style={{ flex: '1', overflowX: 'auto' }}>
               <div style={{ width: '100%', padding: '10px 0px' }}>
+                <div>
+                  <Space size={10}>
+                    <Button onClick={() => {
+                      handleGetDataList()
+                      setRefreshKey(prevKey => prevKey + 1);
+                    }}>手动刷新</Button>
+                    <Select
+                      style={{ width: '80px' }}
+                      defaultValue={'5s'}
+                      options={[
+                        { value: '3000', label: '3s' },
+                        { value: '5000', label: '5s' },
+                        { value: '10000', label: '10s' }
+                      ]}
+                      onChange={(value) => {
+                        setRefurbish(value)
+                      }}
+                    />
+                  </Space>
+                </div>
                 <Select
                   mode="multiple"
                   style={{ width: '100%' }}
@@ -604,6 +612,7 @@ const Rankings = () => {
                             groupId={v.groupId}
                             refurbish={refurbish}
                             onGroupFlagChange={handleGroupFlagChange}
+                            key={refreshKey}
                           />
                         </div>
                       ));

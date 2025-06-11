@@ -6,7 +6,7 @@ import { GetPerformanceApi, GetPerformanceTitleApi } from "../common/services";
 import "./Statistics.css";
 
 
-const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any) => {
+const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish, key }: any) => {
   const navigate = useNavigate();
   const [dataList, setDataList] = useState<any>();
   const [standardData, setStandardData] = useState<any>();
@@ -34,7 +34,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish }: any)
       clearInterval(intervalId);
     };
 
-  }, [groupFlag, groupId, refurbish]);
+  }, [groupFlag, groupId, refurbish, key]);
 
 
   // 获取18洞的标准杆数据
