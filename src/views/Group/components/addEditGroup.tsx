@@ -100,7 +100,7 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
           </Form.Item>
           <Form.Item label="关联赛事" name="leagueId"  rules={[{ required: true, message: '请选择赛事' }]}>
             <Select
-                style={{ width: 392 }}
+                style={{ width: 370 }}
                 // onChange={handleChange}
                 disabled={isDisabled}
                 options={userStore.matchList}
@@ -110,18 +110,16 @@ const AddEditGroup=({ isGroupVisible,id, title,  handleUpdateVisible }: TProps)=
             <Input placeholder="请输入击打顺序，默认为第一洞"/>
           </Form.Item>
           <Form.Item label="出场时间" name="entryTime" rules={[{ required: true, message: '请选择出场时间' }]}>
-            {/* <DatePicker
-              showTime
-              format="YYYY-MM-DD HH:mm:ss"
-              onChange={(value, dateString) => {
-                console.log('Selected Time: ', value);
-                console.log('Formatted Selected Time: ', dateString);
-              }}
-            /> */}
             <TimePicker      onChange={(value, dateString) => {
                 console.log('Selected Time: ', value);
                 console.log('Formatted Selected Time: ', dateString);
               }} defaultOpenValue={dayjs('00:00:00', 'HH:mm:ss')} />
+          </Form.Item>
+          <Form.Item label="关联轮次" name="timeId"  rules={[{ required: true, message: '请选择轮次' }]}>
+            <Select
+                style={{ width: 200 }}
+                options={[{label: '1', value: 1}, {label: '2', value: 2},{label: '3', value: 3}, {label: '4', value: 4}]}
+              />
           </Form.Item>
           <Form.Item name="isFocus"  label="是否是焦点组" >
             <Radio.Group value={0}>
