@@ -13,8 +13,8 @@ golf_match
 dist-ssr
 *.local
 .env.development
-
-# Editor directories and files
+// ... existing code ...
+.env.development
 .vscode/*
 !.vscode/extensions.json
 .idea
