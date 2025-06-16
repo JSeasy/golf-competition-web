@@ -4,6 +4,10 @@ body {
   /* padding:30px; */
 }
 
+::-webkit-scrollbar{
+  display: none;
+}
+
 #root {
   height: 100%;
   /* padding:30px; */

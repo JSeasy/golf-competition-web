@@ -4,6 +4,16 @@ body {
   /* padding:30px; */
 }
 
+::-webkit-scrollbar{
+  display: none;
+}
+
+/* 完全隐藏滚动条 */
+
+.element::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Edge */
+}
+
 #root {
   height: 100%;
   /* padding:30px; */

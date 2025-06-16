@@ -423,19 +423,19 @@ const Rankings = () => {
                                         </div>
                                       </div>
                                   }
-                                  <div style={{ width: '20%' }}>
-                                    <span style={{ color: '#526377', marginLeft: '10px' }}>
+                                  <div style={{ width: '20%', display: 'flex' }}>
+                                    <div style={{ width: "50%", color: '#526377', marginLeft: '10px' }}>
                                       洞:
                                       {
                                         item.currentHoleNumber
                                       }
-                                    </span>
-                                    <span style={{ marginLeft: '10px' }}>
+                                    </div>
+                                    <div style={{ width: '50%', marginLeft: '10px' }}>
                                       杆:
                                       {
                                         item.currentStrokes
                                       }
-                                    </span>
+                                    </div>
                                   </div>
                                   <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
                                     <span
@@ -499,19 +499,19 @@ const Rankings = () => {
                                 }
                               </div>
                             </div>
-                            <div style={{ width: '20%' }}>
-                              <span style={{ color: '#526377', marginLeft: '10px' }}>
+                            <div style={{ width: '20%', display: 'flex' }}>
+                              <div style={{ width: "50%", color: '#526377', marginLeft: '10px' }}>
                                 洞:
                                 {
                                   item.currentHoleNumber
                                 }
-                              </span>
-                              <span style={{ marginLeft: '10px' }}>
+                              </div>
+                              <div style={{ width: '50%', marginLeft: '10px' }}>
                                 杆:
                                 {
                                   item.currentStrokes
                                 }
-                              </span>
+                              </div>
                             </div>
                             <div style={{ width: '20%', display: 'flex', justifyContent: 'space-around' }}>
                               <span
