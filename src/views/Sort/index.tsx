@@ -169,10 +169,10 @@ const Sort = () => {
               onChange={(value) => getStatusFun(value, record.playerId)}
               options={
                 [{ label: "正常状态", value: 'competing' },
-                { label: "淘汰", value: 'MC' },
-                { label: "弃赛", value: 'WD' },
-                { label: "中途退赛", value: 'RTD' },
-                { label: "取消资格", value: 'DQ' },
+                { label: "淘汰-MC", value: 'MC' },
+                { label: "弃赛-WD", value: 'WD' },
+                { label: "中途退赛-RTD", value: 'RTD' },
+                { label: "取消资格-DQ", value: 'DQ' },
                 ]
               }
             />
