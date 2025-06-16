@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, message, Popconfirm, Select, Space, Table } from "antd";
 import AddEditUser from "./components/addEditUser";
-import { DeleteUserListApi, GetUserListApi } from "./common/services";
+import { DeleteUserListApi, GetUserListApi, GetRelieveLockApi } from "./common/services";
 import { encryptAES, decryptAES } from '../../utils/aes';
 const User = () => {
   // 定义表格数据
@@ -127,6 +127,15 @@ const User = () => {
     setIsUserVisible(true);
   };
 
+  const relieveLock = async () => {
+    try {
+      const { data } = await GetRelieveLockApi()
+      message.success(data)
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
   // 修改弹窗状态
   const handleUpdateVisible = (value: boolean, type: string) => {
     setIsUserVisible(value);
@@ -173,6 +182,9 @@ const User = () => {
             {item.name}
           </Button>
         ))}
+        <Button onClick={relieveLock} type="primary" >
+          解除锁定
+        </Button>
         {/* <Select
           style={{ width: 300 }}
           showSearch

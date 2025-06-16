@@ -12,6 +12,7 @@ dist
 golf_match
 dist-ssr
 *.local
+.env.development
 
 # Editor directories and files
 .vscode/*

@@ -80,45 +80,51 @@ import { TAccountList, TUserList } from './typing'
 /**
  * @description 获取赛事列表数据
  */
-  export const GetUserListApi = (params: TAccountList): Promise<any> =>{
-    return Get('/sysUser/pageSelect', { params })
-  }
-  
+export const GetUserListApi = (params: TAccountList): Promise<any> => {
+  return Get('/sysUser/pageSelect', { params })
+}
 
-  /**
- * @description 添加赛事数据
- */
-   export const PostAddUserListApi = (params: TUserList): Promise<any> => {
-    return Post('/sysUser/add', { params })
-  }
 
-  /**
- * @description 查询赛事数据
- */
-    export const GetUserIdListApi = (params:{id:string} ): Promise<any> => {
-      return Get('/sysUser/select', { params })
-    }
+/**
+* @description 添加赛事数据
+*/
+export const PostAddUserListApi = (params: TUserList): Promise<any> => {
+  return Post('/sysUser/add', { params })
+}
 
-      /**
- * @description 修改赛事数据
- */
-   export const PostUpdateUserApi = (params: TUserList): Promise<any> => {
-    return Post('/sysUser/update', { params })
-  }
+/**
+* @description 查询赛事数据
+*/
+export const GetUserIdListApi = (params: { id: string }): Promise<any> => {
+  return Get('/sysUser/select', { params })
+}
 
-  /**
- * @description 删除赛事数据
- */
-export const DeleteUserListApi = (params:number[]): Promise<any> => {
+/**
+* @description 修改赛事数据
+*/
+export const PostUpdateUserApi = (params: TUserList): Promise<any> => {
+  return Post('/sysUser/update', { params })
+}
+
+/**
+* @description 删除赛事数据
+*/
+export const DeleteUserListApi = (params: number[]): Promise<any> => {
   return Delete('/sysUser/delete', { params })
 }
 
-  /**
- * @description 根据赛事查分组
- */
-    export const GetByLeagueIdGroupApi = (params:{pageSize:number,pageNum:number,leagueId:number} ): Promise<any> => {
-      return Get('/group/pageSelectByLeagueId', { params })
-    }
-    
+/**
+* @description 根据赛事查分组
+*/
+export const GetByLeagueIdGroupApi = (params: { pageSize: number, pageNum: number, leagueId: number }): Promise<any> => {
+  return Get('/group/pageSelectByLeagueId', { params })
+}
 
-  
+
+
+/**
+* @description 解除锁定
+*/
+export const GetRelieveLockApi = (): Promise<any> => {
+  return Get('/app/unLockPlayer')
+}
