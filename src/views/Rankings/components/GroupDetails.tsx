@@ -147,7 +147,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish, key }:
                             </td> : ''}
 
 
-                            <td className="playerName" style={{ overflow: 'auto', display: 'inline-block', width: "100%", textAlign: 'left' }}>
+                            <td className="playerName" style={{minWidth:'150px',maxWidth:'150px',overflow: 'auto', textAlign: 'left' }}>
                               {item.playerName}
                               {/* {!item.status ? ' (已退赛)' : ''} */}
                             </td>
