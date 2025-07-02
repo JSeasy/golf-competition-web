@@ -105,6 +105,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish, key }:
                     <tr>
                       <th rowSpan={2} style={{ width: "5%" }}>组</th>
                       <th rowSpan={2} style={{ width: '10%' }}>球员</th>
+                      <th rowSpan={2} style={{width:"5%"}}>排名</th>
                       <th rowSpan={2} style={{ width: "5%" }}>当前杆</th>
                       <th rowSpan={2} style={{ width: "5%" }}>当前洞</th>
                       {standardData?.map.map((item: any, index: number) =>
@@ -151,6 +152,7 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish, key }:
                               {item.playerName}
                               {/* {!item.status ? ' (已退赛)' : ''} */}
                             </td>
+                            <td>{item.totalRank}</td>
                             <td>{item.currentStrokes}</td>
                             <td>{item.currentHole}</td>
                             {item.map &&
