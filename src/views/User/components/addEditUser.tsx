@@ -68,7 +68,7 @@ const hole=[
         ...data,
         userName,
       });
-      setIsGroupVisible(data.role === 26263443|| data.role === 65865298); 
+      setIsGroupVisible(data.role === 26263443 || data.role === 26262304 || data.role === 65865298 ); 
       setIsHoleVisible(data.role === 26267843); 
       handleMatchChange(data.leagueId);
     } catch (error) {
@@ -130,7 +130,7 @@ const hole=[
   const handleValuesChange = (changedValues: any) => {
     console.log(changedValues,'888')
     if (changedValues.role !== undefined) {
-      setIsGroupVisible(changedValues.role === 26263443 || changedValues.role === 65865298); // 当角色为球洞录入人员时隐藏关联分组
+      setIsGroupVisible(changedValues.role === 26263443 || changedValues.role === 26262304 || changedValues.role === 65865298); // 当角色为球洞录入人员时隐藏关联分组
       setIsHoleVisible(changedValues.role === 26267843); 
     }
   };
@@ -178,7 +178,8 @@ const hole=[
                 { value: 16626298, label: "管理员" },
                 { value: 62651595, label: "后台管理员" },
                 { value: 65865298, label: "球员录入管理员"},
-                { value: 26263443, label: "球员录入人员(球童)" },
+                { value: 26263443, label: "标准录入人员(球童)" },
+                { value: 26262304, label: "简易录入人员(球童)" },
                 { value: 26267843, label: "果岭录入人员(球童)" },
                 { value: 64134621, label: "球洞录入人员" },
               ]}
