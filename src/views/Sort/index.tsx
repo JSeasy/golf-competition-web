@@ -30,7 +30,8 @@ const Sort = () => {
               playerId: i.playerId,
               playerName: i.playerName,
               orderNum: i.orderNum,
-              playerStatus: i.playerStatus
+              playerStatus: i.playerStatus,
+              totalRank: i.totalRank,
             })
           })
         })
@@ -110,6 +111,42 @@ const Sort = () => {
   }
 
 
+  //修改排名
+    // 更新 orderNum
+    const handleTotalRankChange = (value, playerId) => {
+      const updatedPlayers = players.map((player) => {
+        return player.playerId === playerId ? { ...player, totalRank: value } : player
+      });
+      setPlayers(updatedPlayers);
+    };
+  const handleEnterPress =  async (playerId:number) => {
+
+    const sortedPlayers = [...players].sort((a, b) => a.orderNum - b.orderNum);
+    // 按顺序重新设置 orderNum
+    sortedPlayers.forEach((player, index) => {
+      // player.orderNum = index + 1
+      player.scheduleId = id
+     
+   
+    });
+    const uniqueValues = new Set(sortedPlayers.map(item => item['orderNum']));
+    if (uniqueValues.size < sortedPlayers.length) {
+      alert("排序不能重复")
+      return
+    }
+
+    setPlayers(sortedPlayers);
+    console.log(sortedPlayers)
+    let arr=sortedPlayers.filter((item) => item.playerId === playerId)
+    console.log(arr)
+
+    const { status } = await PostUpdateOrderpi(arr)
+    if (status === 200) {
+      message.success("保存成功")
+    }
+  }
+
+
 
   // 表格列设置
   const columns = [
@@ -181,6 +218,26 @@ const Sort = () => {
         };
         return obj;
       },
+    },
+    {
+      title: '排名',
+      dataIndex: 'totalRank',
+      key: 'totalRank',
+      render: (text, record) => (
+        <InputNumber
+          min={1}
+          value={record.totalRank}
+          onChange={(value) => handleTotalRankChange(value, record.playerId)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              // 在这里处理回车事件
+              console.log('Enter pressed for player:', record.playerId);
+              // 你可以在这里调用其他函数或执行其他操作
+              handleEnterPress(record.playerId);
+            }
+          }}
+        />
+      ),
     }
   ];
 

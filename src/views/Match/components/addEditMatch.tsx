@@ -205,6 +205,9 @@ const AddEditMatch = ({ isMatchVisible, id, title, handleUpdateVisible }: TProps
           <Form.Item label="比赛轮次" name="round">
             <Input />
           </Form.Item>
+          <Form.Item label="公告" name="weather">
+            <Input/>
+          </Form.Item>
           <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>
