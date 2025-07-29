@@ -73,10 +73,7 @@ const TeamManagement = () => {
       render: (_, record) => (
         <Space size="middle">
           <a onClick={() => handleEdit(record)}>编辑</a>
-          {/* <a onClick={() => handleEdit(record)}>添加队员</a> */}
-          {/* <a onClick={() => handleDelate(record)}>删除</a> */}
           <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.id)}>
-            {/* <Button danger>删除</Button> */}
             <a type="primary">删除</a>
           </Popconfirm>
         </Space>
@@ -147,11 +144,8 @@ const TeamManagement = () => {
     }catch(error){
       console.log(error)
     }
- 
   }
 
-
- 
 
   const onSelectChange = (selectedRowKeys: string[]) => {
     setSelectedRowKeys(selectedRowKeys);
@@ -170,19 +164,6 @@ const TeamManagement = () => {
             {item.name}
           </Button>
         ))}
-        {/* <Select
-          style={{ width: 300 }}
-          showSearch
-          placeholder="球场名称"
-          optionFilterProp="children"
-          onChange={() => {}}
-          options={[
-            { value: "jack", label: "Jack" },
-            { value: "lucy", label: "Lucy" },
-            { value: "Yiminghe", label: "yiminghe" },
-            { value: "disabled", label: "Disabled", disabled: true },
-          ]}
-        /> */}
       </Space>
 
       <Table

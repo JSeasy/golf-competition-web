@@ -1,11 +1,6 @@
-import { DatePicker, Form, Input, message, Modal, Select, SelectProps, InputNumber } from "antd"
-import second from 'first'
-import { GetByPlayerNameApi, PostAddTeamManagementApi, PostUpdateCourtApi, GetObjNameListApi, PostUpdateTeamManagementApi } from "../common/services"
+import { Form, Input, message, Modal, Select, SelectProps } from "antd"
+import { GetByPlayerNameApi, PostAddTeamManagementApi, GetObjNameListApi, PostUpdateTeamManagementApi } from "../common/services"
 import { useEffect, useState } from 'react';
-import dayjs from "dayjs";
-import { useAppDispatch, useAppSelector } from "@/hooks/useStore";
-import { getMatchList } from "@/store/match";
-
 
 type TProps = {
   isCourtVisible: boolean
@@ -19,9 +14,7 @@ let currentValue: string;
 
 const AddEditCourt = ({ isCourtVisible, id, title, handleUpdateVisible, editData }: TProps) => {
   const [proCourtForm] = Form.useForm()
-  const dispatch = useAppDispatch();
-  const [isDisabled, setIsDisabled] = useState(false)
-  const userStore = useAppSelector((state) => state.match);
+
 
   const [nameData, setSearchData] = useState<SelectProps['options']>([]);
   const [dtoNameData, setDtoNameDatahData] = useState<SelectProps['options']>([]);
@@ -30,15 +23,8 @@ const AddEditCourt = ({ isCourtVisible, id, title, handleUpdateVisible, editData
   const [dtoListData, setDtoListData] = useState<string>();
 
 
-
-
-  useEffect(() => {
-    dispatch(getMatchList())
-  }, [dispatch])
   useEffect(() => {
     proCourtForm.resetFields()
-
-    setIsDisabled(false)
     if (isCourtVisible) {
       GetByPlayerNameApi({ pageSize: 1000, pageNum: 1 })
         .then(({ data }) => {
@@ -48,7 +34,6 @@ const AddEditCourt = ({ isCourtVisible, id, title, handleUpdateVisible, editData
     }
     if (id && isCourtVisible) {
       initFormData()
-      setIsDisabled(true)
     }
   }, [isCourtVisible])
   // 回显from表单数据
