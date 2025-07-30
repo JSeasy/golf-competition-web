@@ -127,17 +127,21 @@ const AddEditSchedule = ({
   const handleScheduleOk = async (value: any) => {
     const startTime = value.startTime.format("YYYY-MM-DD HH:mm:ss");
     const endTime = value.endTime?value.endTime.format("YYYY-MM-DD HH:mm:ss"):null;
-    const group1 = value.group.filter((item: any) => {
+    let group1 = []
+    value.group.map((item: any, index: string | number) => {
       if(item.playerIds.length !== 0){
-        return { groupId: item.groupId, playerIds: item.playerIds };
+        console.log("optionsItem[index]", optionsItem[index])
+        group1.push({ groupId: item.groupId, playerIds: optionsItem[index] });
       }
     });
     let orderNum = 1;
-    console.log(group1,'itemitemitem')
-    const group = group1.map((group: any) => ({
-      groupId: group.groupId,
-      playerIds: group.playerIds.map((playerId:number) => ({
-        playerId: playerId,
+    console.log(group1,'itemitemitem', optionsItem)
+    const group = group1.map((itemGroup: any) => ({
+      groupId: itemGroup.groupId,
+      playerIds: itemGroup.playerIds.map((itemplayer: any) => ({
+        playerId: itemplayer.value,
+        isAmateur: itemplayer.status == 28 ? 1 : 0,
+        teamId: itemplayer.teamId,
         orderNum: orderNum++
       }))
     }));
@@ -146,6 +150,7 @@ const AddEditSchedule = ({
       ? { gfSchedule: { ...value, id, startTime, endTime }, group }
       : { gfSchedule: { ...value, startTime, endTime }, group };
     delete obj.gfSchedule.group;
+    console.log(obj,'objobjobjobjobjobj')
 
     try {
       const { status,data } = id
@@ -306,6 +311,8 @@ const AddEditSchedule = ({
       object.push({
         label: payload[i].name,
         value: payload[i].id,
+        status: payload[i].status,
+        teamId: payload[i].teamId,
       });
     }
     return object;
