@@ -103,15 +103,6 @@ export const rootRouter = [
     element: lazyLoad(React.lazy(() => import('@/views/Rankings/components/GroupDetails'))),
   },
   {
-    element:<LayoutIndex></LayoutIndex>,
-    children:[
-      {
-        path:'/teamManagement',
-        element:lazyLoad(React.lazy(()=>import("@/views/TeamManagement/index"))),
-      }
-    ]
-  },
-  {
     path: "*",
     element: <Navigate to="/404" />
   },

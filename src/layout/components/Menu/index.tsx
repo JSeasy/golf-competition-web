@@ -64,10 +64,6 @@ const LayoutMenu = () => {
           label: "球员管理",
         },
         {
-          path: "/teamManagement",
-          label: "团队管理",
-        },
-        {
           path: "/group",
           label: "分组管理",
         },
