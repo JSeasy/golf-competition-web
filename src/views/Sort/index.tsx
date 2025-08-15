@@ -86,11 +86,15 @@ const Sort = () => {
     return Object.values(groupedData);
   };
 
-  const handleGroupChange = (value, playerId) => {
+  const handleGroupChange = (value, playerId, record) => {
     const updatedPlayers = players.map(player =>
       player.playerId === playerId ? { ...player, groupId: value } : player
     );
+    record.groupId = value
     setPlayers(updatedPlayers);
+    setTimeout(() => {
+      handleEnterPress(playerId);
+    }, 500);
   };
 
   const getStatusFun = async (value, playerId) => {
@@ -169,6 +173,14 @@ const Sort = () => {
           min={1}
           value={record.orderNum}
           onChange={(value) => handleOrderChange(value, record.playerId)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              // 在这里处理回车事件
+              console.log('Enter pressed for player:', record.playerId);
+              // 你可以在这里调用其他函数或执行其他操作
+              handleEnterPress(record.playerId);
+            }
+          }}
         />
       ),
     },
@@ -182,7 +194,7 @@ const Sort = () => {
             <Select
               defaultValue={record.groupId}
               style={{ width: 120 }}
-              onChange={(value) => handleGroupChange(value, record.playerId)}
+              onChange={(value) => handleGroupChange(value, record.playerId, record)}
               options={data.length ? data.map((item) => {
                 return { value: item.groupId, label: item.groupName, }
               }) : []}
