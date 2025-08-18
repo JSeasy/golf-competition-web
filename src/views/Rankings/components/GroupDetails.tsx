@@ -106,8 +106,8 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish, key }:
                       <th rowSpan={2} style={{ width: "5%" }}>组</th>
                       <th rowSpan={2} style={{ width: '10%' }}>球员</th>
                       <th rowSpan={2} style={{width:"5%"}}>排名</th>
-                      <th rowSpan={2} style={{ width: "5%" }}>当前杆</th>
                       <th rowSpan={2} style={{ width: "5%" }}>当前洞</th>
+                      <th rowSpan={2} style={{ width: "5%" }}>完成杆</th>
                       {standardData?.map.map((item: any, index: number) =>
                         index < 9 ? <th key={index}>{index + 1}</th> : null
                       )}
@@ -153,8 +153,8 @@ const GroupDetails = ({ groupFlag, groupId, onGroupFlagChange, refurbish, key }:
                               {/* {!item.status ? ' (已退赛)' : ''} */}
                             </td>
                             <td>{item.totalRank}</td>
-                            <td>{item.currentStrokes}</td>
                             <td>{item.currentHole}</td>
+                            <td>{item.currentStrokes}</td>
                             {item.map &&
                               item.map.map((i: any, index1: number) => {
                                 const className = index1 < 9
