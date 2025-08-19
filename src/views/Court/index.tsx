@@ -50,6 +50,21 @@ const Court = () => {
       key:"leagueName",
       dataIndex: "leagueName",
     },
+    {
+      title:"图片宽度",
+      key:"imageWidth",
+      dataIndex: "imageWidth",
+    },
+    {
+      title:"图片高度",
+      key:"imageHeight",
+      dataIndex: "imageHeight",
+    },
+    {
+      title:"缓存大小",
+      key:"cacheSize",
+      dataIndex: "cacheSize",
+    },
     // {
     //   title: '类型',
     //   key: 'type',

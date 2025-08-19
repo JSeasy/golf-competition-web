@@ -124,6 +124,15 @@ const AddEditCourt = ({ isCourtVisible, id, title, handleUpdateVisible }: TProps
           <Form.Item label="右上角经纬度(lon,lat)" name="rightLongitude" rules={[{ required: true, message: "请输入右上角经纬度" }]}>
             <Input />
           </Form.Item>
+          <Form.Item label="图片宽度" name="imageWidth" rules={[{ required: true, message: "请输入图片宽度" }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item label="图片高度" name="imageHeight" rules={[{ required: true, message: "请输入图片高度" }]}>
+            <Input />
+          </Form.Item>
+          <Form.Item label="缓存大小" name="cacheSize" rules={[{ required: true, message: "请输入缓存大小" }]}>
+            <Input />
+          </Form.Item>
           <Form.Item label="备注" name="remark">
             <Input />
           </Form.Item>
