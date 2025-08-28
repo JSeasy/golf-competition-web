@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Table, InputNumber, Space, Button, Select, message, Input } from 'antd';
-import { GetScheduleIdListApi, PostUpdateOrderpi, UpdateScheduleStatus } from '../Schedule/common/services';
+import { Table, InputNumber, Space, Button, Select, message, Input, Popconfirm } from 'antd';
+import { GetScheduleIdListApi, PostUpdateOrderpi, UpdateScheduleStatus,DeleteScheduleWithdraw } from '../Schedule/common/services';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const Sort = () => {
@@ -150,6 +150,20 @@ const Sort = () => {
     }
   }
 
+  // 刪除
+  const handleDelate=async(playerId:number)=>{
+    try{
+        const {status}=await DeleteScheduleWithdraw({ playerId: playerId,  scheduleId: Number(id) })
+        if(status===200){
+          message.success('删除成功')
+           handleGetStaffAndPlayers()
+        }
+
+    }catch(error){
+      console.log(error)
+    }
+  
+  }
 
 
   // 表格列设置
@@ -250,7 +264,18 @@ const Sort = () => {
           }}
         />
       ),
-    }
+    },
+       {
+      title: "操作",
+      key: "action",
+      render: (_, record:any) => (
+        <Space size="middle">
+          <Popconfirm title="警告" description="是否删除？" onConfirm={() => handleDelate(record.playerId)}>
+            <a type="primary">删除</a>
+          </Popconfirm>  
+        </Space>
+      ),
+    },
   ];
 
   return (

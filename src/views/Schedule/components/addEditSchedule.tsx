@@ -202,7 +202,7 @@ const AddEditSchedule = ({
       pageNum: 1,
       leagueId: value,
     });
-    setModalWidth(1100)
+    setModalWidth(1800)
     setLeagueId(value);
     handleGetSelectByLeagueId(value);
     setOptions(handleLabel(playerRes.data.list));
@@ -372,6 +372,7 @@ const AddEditSchedule = ({
           handleCancel(); 
         }}
         width={modalWidth}
+        style={{height:"800px"}}
       >
         <Form
           form={proScheduleForm}

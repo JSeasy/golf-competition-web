@@ -259,7 +259,7 @@ const AddEditPersonnel = ({
           <Form.Item
             label="性别"
             name="gender"
-            rules={[{ required: true, message: "请输入球员名称" }]}
+            
           >
             <Select
               style={{ width: 120 }}
@@ -273,7 +273,7 @@ const AddEditPersonnel = ({
           <Form.Item
             label="年龄"
             name="age"
-            rules={[{ required: true, message: "请输入球员年龄" }]}
+           
           >
             <Input />
           </Form.Item>
@@ -297,7 +297,6 @@ const AddEditPersonnel = ({
           <Form.Item
             label="关联赛事"
             name="leagueId"
-            rules={[{ required: true, message: "请选择赛事" }]}
           >
             <Select
               style={{ width: 392 }}
