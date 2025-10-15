@@ -29,7 +29,7 @@ function base64ToArrayBuffer(base64: string): ArrayBuffer {
 // AES 加密
 export function encryptAES(plaintext: string): string {
   const secretKey = "Smoothabcdefg678"; // 密钥
-  const iv = "TencentGolf12345"; // 16 字节 IV
+  const iv = "GolfGo1234567890"; // 16 字节 IV
   
   // 使用 AES-CBC 加密
   const encrypted = CryptoJS.AES.encrypt(plaintext, CryptoJS.enc.Utf8.parse(secretKey), {
@@ -44,7 +44,7 @@ export function encryptAES(plaintext: string): string {
 // AES 解密
 export function decryptAES(ciphertext: string): string {
   const secretKey = "Smoothabcdefg678"; // 密钥
-  const iv = "TencentGolf12345"; // 16 字节 IV
+  const iv = "GolfGo1234567890"; // 16 字节 IV
   
   // 使用 AES-CBC 解密
   const decrypted = CryptoJS.AES.decrypt(ciphertext, CryptoJS.enc.Utf8.parse(secretKey), {
