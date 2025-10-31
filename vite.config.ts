@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(), // React 插件
     ],
-    base: '/golf_match/',
-    // base: '',
+    // base: '/golf_match/',
+    base: './',
     resolve: {
       alias: {
         '@': resolve(__dirname, 'src'), // 设置别名，方便引用
